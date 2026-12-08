@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BaDu Mall V9.5 — Slide Thuyết trình Đầy đủ theo Mẫu Hướng dẫn XD HTTTQL (MI4090)</title>
+<style>
+  :root {
+    --hust-blue: #154273;
+    --hust-mid: #285899;
+    --hust-sky: #4f94c8;
+    --hust-green: #8cc63f;
+    --hust-tan: #bfa582;
+    --ink: #172b45;
+    --muted: #4b5e73;
+    --teal: #1d6a5f;
+    --warn: #b45309;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #182332; color: var(--ink);
+    overflow: hidden;
+  }
+  .stage {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px 12px 56px;
+  }
+  .slide {
+    display: none;
+    width: min(1220px, 97vw);
+    height: min(755px, calc(100vh - 70px));
+    background: #fff;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    overflow: hidden;
+    flex-direction: column;
+  }
+  .slide.active { display: flex; }
+
+  /* Khung ThemeGallery ĐHBKHN / SAMI đặc trưng từ HuongdanXDHTTTQLv1_1.pdf */
+  .frame-top { height: 24px; display: flex; flex-shrink: 0; border-bottom: 1.5px solid #35526e; }
+  .frame-top .f-corner { width: 40px; background: #9db7cc; border-right: 1.5px solid #35526e; }
+  .frame-top .f-tan { flex: 1.35; background: linear-gradient(90deg, #b89f7d, #ebe0cf); border-right: 1.5px solid #35526e; }
+  .frame-top .f-blue { flex: 0.72; background: linear-gradient(90deg, #5ea0d1, #9ac6e6); border-right: 1.5px solid #35526e; }
+  .frame-top .f-end { width: 32px; background: linear-gradient(180deg, #4b78b8, #b8d3ea); }
+
+  .frame-mid { flex: 1; min-height: 0; display: flex; }
+  .frame-left { width: 40px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1.5px solid #35526e; }
+  .frame-left .fl-blue { height: 165px; background: linear-gradient(180deg, #5598cc, #c7deef); border-bottom: 1.5px solid #35526e; }
+  .frame-left .fl-gray { flex: 1; background: linear-gradient(180deg, #cfd6dc, #eff2f5); border-bottom: 1.5px solid #35526e; }
+  .frame-left .fl-green { height: 140px; background: linear-gradient(180deg, #a8d45d, #7ab530); }
+
+  .frame-right { width: 32px; flex-shrink: 0; display: flex; flex-direction: column; border-left: 1.5px solid #35526e; }
+  .frame-right .fr-gray { height: 140px; background: linear-gradient(180deg, #e7ecef, #c5d0d9); border-bottom: 1.5px solid #35526e; }
+  .frame-right .fr-blue { flex: 1; background: linear-gradient(180deg, #5299ce, #a7cfe9); border-bottom: 1.5px solid #35526e; }
+  .frame-right .fr-green { height: 105px; background: #9fd04f; }
+
+  .frame-bottom { height: 20px; display: flex; flex-shrink: 0; border-top: 1.5px solid #35526e; }
+  .frame-bottom .fb-left { width: 40px; background: #c5ced6; border-right: 1.5px solid #35526e; }
+  .frame-bottom .fb-gray { width: 225px; background: linear-gradient(90deg, #b8c2cc, #eef2f5); border-right: 1.5px solid #35526e; }
+  .frame-bottom .fb-blue { flex: 1; background: linear-gradient(90deg, #98c7e8, #579ad0); border-right: 1.5px solid #35526e; }
+  .frame-bottom .fb-tan { width: 32px; background: #bfa582; }
+
+  /* Inner Canvas */
+  .canvas { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+  .header-banner {
+    height: 56px; flex-shrink: 0;
+    background: linear-gradient(90deg, #ffffff 0%, #dbe5ec 45%, #b5c8d6 100%);
+    border-bottom: 5px solid #2b6cb0;
+    box-shadow: inset 0 -2px 0 #154273;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+  }
+  .header-banner h2 {
+    margin: 0; font-size: clamp(19px, 2vw, 26px);
+    font-weight: 800; font-style: italic;
+    color: var(--hust-blue); letter-spacing: -0.2px;
+  }
+  .section-pill {
+    font-size: 11px; font-weight: 700; color: #154273;
+    background: rgba(255,255,255,.78); border: 1px solid #89adc9;
+    border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  }
+  .sunburst { width: 40px; height: 40px; opacity: 0.6; flex-shrink: 0; }
+  .content {
+    flex: 1; min-height: 0; padding: 14px 24px 8px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  }
+  .footer-bar {
+    height: 26px; flex-shrink: 0; padding: 0 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 600; color: #154273;
+    border-top: 1px solid #e7eef5; background: #fafcff;
+  }
+
+  /* Cover & Thank You */
+  .cover-canvas {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 18px 42px; text-align: center; position: relative;
+  }
+  .bk-badge {
+    display: inline-flex; flex-direction: column; align-items: center;
+    border: 2px solid #c62828; background: #fff; width: 84px; padding: 5px 4px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.1);
+  }
+  .bk-badge .bk-red {
+    background: #d32f2f; color: #ffeb3b; width: 100%; font-weight: 900;
+    font-size: 10.5px; padding: 3px 0; letter-spacing: 0.5px;
+  }
+  .sami-ring {
+    width: 90px; height: 90px; border: 2px solid #1e3a5f; border-radius: 50%;
+    display: grid; place-items: center; font-family: Georgia, serif;
+    position: relative; background: #fff; color: #1e3a5f;
+  }
+  .cover-title { font-size: clamp(24px, 2.5vw, 33px); font-weight: 800; font-style: italic; color: var(--hust-blue); margin: 12px 0 4px; }
+  .cover-sub { font-size: clamp(16px, 1.6vw, 21px); font-weight: 800; font-style: italic; color: #1c4c80; margin: 0 0 14px; }
+  .cover-meta { font-size: 14.5px; font-weight: 700; color: #16375b; line-height: 1.55; }
+
+  /* Motifs from PDF */
+  .step-row { display: flex; align-items: center; gap: 14px; border-bottom: 1.5px solid #8eb8dc; padding: 8px 4px; }
+  .step-row.tan { border-bottom-color: #bfa582; }
+  .step-row .flake { width: 30px; height: 30px; flex-shrink: 0; }
+  .step-row b { font-size: 18px; font-family: Georgia, serif; color: #111; min-width: 125px; }
+  .step-row span { font-size: 13.5px; color: #2b4560; line-height: 1.35; }
+
+  .grad-bar {
+    display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+    padding: 8px 10px 8px 22px; border-radius: 6px; margin-bottom: 9px;
+    color: #102a44; font-weight: 700; font-size: 13px; position: relative;
+  }
+  .grad-bar .gb-text { flex: 1; text-align: right; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); line-height: 1.3; }
+  .grad-bar .sphere {
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 20px; font-weight: 800; color: #111; flex-shrink: 0;
+    box-shadow: inset -4px -5px 10px rgba(0,0,0,.28), 0 3px 8px rgba(0,0,0,.18);
+  }
+  .gb-green { background: linear-gradient(90deg, #eef6e0 0%, #83b735 32%, #5b871e 100%); }
+  .gb-green .sphere { background: radial-gradient(circle at 30% 30%, #d2ee9c, #5c8b19); }
+  .gb-blue { background: linear-gradient(90deg, #e7f0fa 0%, #4b87c2 32%, #16497d 100%); }
+  .gb-blue .sphere { background: radial-gradient(circle at 30% 30%, #99c6ee, #17497b); color: #fff; }
+  .gb-sky { background: linear-gradient(90deg, #e6f6fc 0%, #5da8cc 32%, #246a8b 100%); }
+  .gb-sky .sphere { background: radial-gradient(circle at 30% 30%, #b3e2f5, #226a8b); }
+  .gb-tan { background: linear-gradient(90deg, #f7f1e8 0%, #bba07b 32%, #735a38 100%); }
+  .gb-tan .sphere { background: radial-gradient(circle at 30% 30%, #e7d4ba, #6e5534); color: #fff; }
+
+  .callout {
+    border: 2.5px solid #7f8c9a; background: #eef2f5; border-radius: 14px;
+    padding: 14px 16px; font-size: 14.5px; font-weight: 700; color: #152b42;
+    line-height: 1.45; text-align: center;
+  }
+
+  .bullets { list-style: none; padding: 0; margin: 0; }
+  .bullets > li {
+    position: relative; padding-left: 22px; margin-bottom: 7px;
+    font-size: 14px; line-height: 1.42; color: #122b44;
+  }
+  .bullets > li::before { content: "❖"; position: absolute; left: 0; top: 0; color: #3f87c2; font-size: 14px; }
+  .sub-bullets { list-style: none; padding-left: 16px; margin-top: 3px; }
+  .sub-bullets li { position: relative; font-size: 13px; margin-bottom: 3px; padding-left: 14px; color: #244568; line-height: 1.38; }
+  .sub-bullets li::before { content: "▪"; position: absolute; left: 0; color: #1c538c; font-size: 12px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .card-box {
+    border: 1.5px solid #8cb5d8; border-radius: 9px;
+    padding: 9px 11px; background: #f8fbfe;
+  }
+  .card-box.green { border-color: #82b557; background: #f5fbf0; }
+  .card-box.tan { border-color: #bfa582; background: #fcf9f4; }
+  .card-box.red { border-color: #dc8686; background: #fff7f7; }
+  .card-box h3 { margin: 0 0 5px; font-size: 13.5px; color: var(--hust-blue); }
+  .card-box.red h3 { color: var(--danger); }
+  .card-box.green h3 { color: #256029; }
+  .card-box.tan h3 { color: #7c4d12; }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi-pill {
+    border: 1.5px solid #8cb5d8; border-radius: 8px; padding: 8px 10px;
+    background: linear-gradient(180deg, #ffffff, #eff6fc); text-align: center;
+  }
+  .kpi-pill strong { display: block; font-size: 20px; color: var(--hust-blue); line-height: 1.1; }
+  .kpi-pill span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 5px 7px; border: 1px solid #9cb9d4; text-align: left; vertical-align: top; line-height: 1.35; }
+  th { background: #1d64b8; color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: #f4f8fc; }
+  code {
+    background: #eaf1f8; color: #134074; padding: 1px 4px;
+    border-radius: 3px; font-size: 11px; font-family: Consolas, monospace;
+  }
+  .badge {
+    display: inline-block; padding: 1px 6px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700;
+  }
+  .b-tv1 { background: #e3f4ec; color: #145347; border: 1px solid #8ac7b4; }
+  .b-tv2 { background: #fff1df; color: #9a4708; border: 1px solid #e6b885; }
+  .b-both { background: #e8effc; color: #154273; border: 1px solid #94b4e0; }
+  .b-why { background: #feeceb; color: #991b1b; border: 1px solid #ebb2af; }
+
+  .matrix-table th { background: #1c65b8; text-align: center; }
+  .matrix-table td { text-align: center; font-weight: 600; }
+  .matrix-table td:first-child { background: #1c65b8; color: #fff; font-weight: 700; text-align: left; }
+  .matrix-table td.x { color: #b91c1c; background: #eef5fc; font-weight: 800; }
+
+  /* Speaker Notes Drawer */
+  .notes-drawer {
+    position: fixed; right: 16px; bottom: 56px; width: min(460px, 92vw);
+    max-height: 240px; overflow-y: auto;
+    background: #0f1f33; color: #e2edf8;
+    border: 1.5px solid #4c77a6; border-radius: 10px;
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.48;
+    box-shadow: 0 12px 32px rgba(0,0,0,.45); z-index: 60;
+    display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h4 { margin: 0 0 6px; font-size: 13px; color: #93c5fd; }
+
+  /* Controls bar */
+  .controls {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 46px;
+    background: #14283e; color: #e2edf7;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; gap: 12px; border-top: 1px solid #2e4c6b; z-index: 50;
+  }
+  .controls button {
+    background: #234972; color: #fff; border: 1px solid #4c77a6;
+    border-radius: 6px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .controls button:hover { background: #2d6299; }
+  .controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .controls select {
+    background: #1c3a5c; color: #fff; border: 1px solid #4c77a6;
+    border-radius: 6px; padding: 4px 8px; font-size: 12px; max-width: 310px;
+  }
+  .progress { flex: 1; height: 6px; background: #264361; border-radius: 999px; overflow: hidden; }
+  .progress-bar { height: 100%; background: #64b5f6; transition: width .2s ease; }
+
+  @page { size: landscape; margin: 5mm; }
+  @media print {
+    html, body { overflow: visible; height: auto; background: #fff; }
+    .stage { display: block; padding: 0; height: auto; width: auto; }
+    .slide {
+      display: flex !important; width: 100%; height: 97vh;
+      box-shadow: none; margin: 0; page-break-after: always; break-after: page;
+    }
+    .controls, .notes-drawer { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<!-- Shared SVG Arrow Markers -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d64b8"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d6a5f"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="stage" id="stage"></div>
+<div class="notes-drawer" id="notesBox"></div>
+
+<div class="controls">
+  <div style="display:flex;gap:7px;align-items:center;">
+    <button id="prevBtn" onclick="go(-1)">← Trước</button>
+    <button id="nextBtn" onclick="go(1)">Sau →</button>
+    <span id="counter" style="font-size:12.5px;font-weight:700;min-width:56px;text-align:center;">1 / 25</span>
+  </div>
+  <select id="slideJump" aria-label="Chọn trang slide" onchange="show(Number(this.value))"></select>
+  <div class="progress"><div id="bar" class="progress-bar"></div></div>
+  <div style="display:flex;gap:7px;align-items:center;">
+    <button id="notesBtn" onclick="toggleNotes()">Ghi chú (N)</button>
+    <button onclick="window.print()">In / Xuất PDF</button>
+  </div>
+</div>
+
+<script>
+const SUNBURST = `<svg class="sunburst" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="14" fill="#fff" opacity=".8"/><g fill="#fff" opacity=".65"><circle cx="40" cy="14" r="4"/><circle cx="40" cy="66" r="4"/><circle cx="14" cy="40" r="4"/><circle cx="66" cy="40" r="4"/><circle cx="21" cy="21" r="3.5"/><circle cx="59" cy="21" r="3.5"/><circle cx="21" cy="59" r="3.5"/><circle cx="59" cy="59" r="3.5"/><circle cx="40" cy="4" r="2.2"/><circle cx="40" cy="76" r="2.2"/><circle cx="4" cy="40" r="2.2"/><circle cx="76" cy="40" r="2.2"/></g></svg>`;
+const FLAKE_BLUE = `<svg class="flake" viewBox="0 0 40 40"><g stroke="#5ea8d8" stroke-width="2.2" stroke-linecap="round"><path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32"/><circle cx="20" cy="20" r="5" fill="#fff"/></g></svg>`;
+const FLAKE_GREEN = `<svg class="flake" viewBox="0 0 40 40"><g stroke="#8bc34a" stroke-width="2.2" stroke-linecap="round"><path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32"/><circle cx="20" cy="20" r="5" fill="#fff"/></g></svg>`;
+const FLAKE_TAN = `<svg class="flake" viewBox="0 0 40 40"><g stroke="#bfa07a" stroke-width="2.2" stroke-linecap="round"><path d="M20 3v34M3 20h34M8 8l24 24M32 8L8 32"/><circle cx="20" cy="20" r="5" fill="#fff"/></g></svg>`;
+
+const SLIDES = [
+  // 1. TRANG BÌA (PDF Page 1)
+  {
+    name: '1. Trang bìa (ĐHBK HN)',
+    cover: true,
+    note: 'Giới thiệu nhanh đề tài BaDu Mall V9.5 (MI4090) được xây dựng theo đúng 5 bước của tài liệu Hướng dẫn XD HTTTQL: đi từ bài toán vận hành thực tế của TTTM 5 tầng → Phân tích → Thiết kế → Cài đặt 4 tầng OOP → Kiểm chứng 40 tests tự động.',
+    html: `
+      <div class="cover-canvas">
+        <svg style="position:absolute;left:36px;top:36px;width:150px;opacity:.45" viewBox="0 0 120 120">
+          <defs><radialGradient id="sg"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="24" fill="url(#sg)"/>
+          <circle cx="60" cy="18" r="6" fill="url(#sg)"/><circle cx="95" cy="36" r="5" fill="url(#sg)"/>
+          <circle cx="102" cy="70" r="6" fill="url(#sg)"/><circle cx="78" cy="98" r="5" fill="url(#sg)"/>
+          <circle cx="38" cy="96" r="6" fill="url(#sg)"/><circle cx="18" cy="66" r="5" fill="url(#sg)"/>
+          <circle cx="26" cy="32" r="5" fill="url(#sg)"/>
+        </svg>
+        <div class="bk-badge">
+          <div style="font-size:9.5px;font-weight:800;color:#d32f2f;margin-bottom:4px;">★ ĐẠI HỌC</div>
+          <svg width="46" height="42" viewBox="0 0 50 45"><circle cx="20" cy="28" r="11" fill="none" stroke="#d32f2f" stroke-width="4" stroke-dasharray="4 2"/><path d="M20 6L36 38M20 6L12 34" stroke="#d4a017" stroke-width="3" fill="none"/></svg>
+          <div class="bk-red">BÁCH KHOA</div>
+        </div>
+        <div class="cover-title">XÂY DỰNG HỆ THỐNG THÔNG TIN QUẢN LÝ</div>
+        <div class="cover-sub">ĐỀ TÀI: QUẢN LÝ TRUNG TÂM THƯƠNG MẠI BADU MALL (V9.5)</div>
+        <div class="cover-meta">
+          Học phần: Lập trình hướng đối tượng (MI4090) &nbsp;|&nbsp; Nhóm thực hiện: Nhóm 02<br>
+          Giảng viên hướng dẫn: GV. Trần Ngọc Thăng<br>
+          Viện Toán ứng dụng và Tin học – ĐH Bách Khoa Hà Nội
+        </div>
+        <div class="sami-ring" style="margin-top:16px;">
+          <div style="font-size:15px;font-weight:700;"><i>f</i> &nbsp; @ &nbsp; <i>i</i> &nbsp; μ</div>
+          <div style="position:absolute;bottom:6px;font-size:8px;font-weight:700;letter-spacing:.4px;">SAMI · ĐHBKHN</div>
+        </div>
+      </div>`
+  },
+
+  // 2. CÁC BƯỚC THỰC HIỆN - 5 BƯỚC (PDF Page 2)
+  {
+    name: '2. Các bước thực hiện – 5 bước',
+    title: 'Các bước thực hiện – 5 bước',
+    pill: 'Tổng quan lộ trình',
+    note: 'Nhấn mạnh tính kế thừa nối tiếp: Output của Khảo sát (nhu cầu, biểu mẫu, báo cáo) là Input của Phân tích; Output Phân tích (BFD, ERD, DFD) là Input của Thiết kế; kết thúc bằng Kiểm chứng 2 chiều A ↔ B.',
+    body: `
+      <div style="display:grid;grid-template-columns:245px 1fr;gap:22px;align-items:center;flex:1;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card-box" style="text-align:center;">
+            <div style="font-size:32px;">🏬</div>
+            <b>BaDu Mall V9.5</b><br>
+            <small>3 Cổng · 5 Tầng · 165 Gian · 25 Bảng 3NF</small>
+          </div>
+          <div class="card-box green" style="text-align:center;">
+            <div style="font-size:30px;">📐</div>
+            <b>Đối chiếu A ↔ B</b><br>
+            <small>Nghiệp vụ ↔ UML ↔ 4 GoF ↔ 40 Tests</small>
+          </div>
+        </div>
+        <div>
+          <div class="step-row">${FLAKE_BLUE}<b>Khảo sát</b><span>Tìm hiểu mô hình kinh doanh TTTM, 5 điểm nghẽn, 4W+1H, <b>lập luận doanh nghiệp cần gì &amp; vì sao cần</b></span></div>
+          <div class="step-row">${FLAKE_GREEN}<b>Phân tích</b><span>BFD 3 cấp (6 nhánh), 10 Use Case, ERD (4 liên kết <code>n–n</code> lịch sử), DFD &amp; 8 Quy tắc nghiệp vụ</span></div>
+          <div class="step-row tan">${FLAKE_TAN}<b>Thiết kế</b><span>CSDL 3NF (25 bảng), Giao diện Master–Detail (4+ form), UML (20+ lớp, 6 quan hệ), Sequence &amp; State</span></div>
+          <div class="step-row">${FLAKE_BLUE}<b>Cài đặt</b><span>Kiến trúc 4 tầng DIP, 4 mẫu GoF, bảo mật PBKDF2 + RBAC, SQLite ACID &amp; Web UI 3 cổng</span></div>
+          <div class="step-row">${FLAKE_GREEN}<b>Kiểm thử</b><span>40/40 Tests PASS (26 Unit Mock, 10 SQLite Rollback/Export, 2 AST Audit, 2 API) + Đáp án tính tay</span></div>
+        </div>
+      </div>`
+  },
+
+  // 3. HOT TIP - HỌC PHẦN LIÊN QUAN (PDF Page 3)
+  {
+    name: '3. Hot Tip – Học phần liên quan',
+    title: 'Hot Tip',
+    pill: '3 Học phần nền tảng',
+    note: 'Slide này trả lời câu hỏi nền tảng của Thầy Thăng: Một HTTTQL không thể tách rời 3 môn học. Ở BaDu Mall, cả 3 môn hội tụ trực tiếp trong mã nguồn và CSDL.',
+    body: `
+      <ul class="bullets" style="margin-top:4px;">
+        <li><b style="font-size:19px;">Những học phần liên quan áp dụng trực tiếp vào BaDu Mall V9.5?</b>
+          <ul class="sub-bullets" style="margin-top:8px;">
+            <li style="font-size:15.5px;margin-bottom:8px;"><b>Cơ sở dữ liệu:</b> Chuẩn hóa <b>3NF gồm 25 bảng</b> (<code>database/schema.sql</code>), khóa ngoại nối liên phân hệ, <code>CHECK</code> miền giá trị, <b>2.094 dòng seed</b> trải 3 kỳ (09–11/2026), giao dịch <b>ACID</b> <code>BEGIN/COMMIT/ROLLBACK</code>.</li>
+            <li style="font-size:15.5px;margin-bottom:8px;"><b>Lập trình hướng đối tượng (MI4090):</b> Đóng gói bất biến (<code>tuple</code> / kiểm tra trong <code>__init__</code>), kế thừa &amp; đa hình LSP, SOLID/DIP, <b>4 mẫu GoF</b> (<code>Strategy</code>, <code>State</code>, <code>Observer</code>, <code>Factory Method</code>), <b>40 tests</b>.</li>
+            <li style="font-size:15.5px;"><b>Phân tích &amp; Thiết kế HTTT:</b> Truy vết từ nỗi đau doanh nghiệp → 4W+1H → BFD 3 cấp → ERD lịch sử → DFD → State Machine / Sequence → Form Master–Detail.</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="grid2" style="margin-top:auto;">
+        <div class="card-box"><h3>An toàn &amp; Tính toàn vẹn CSDL</h3><p style="margin:0;font-size:13px;">SQLite bật <code>PRAGMA foreign_keys = ON</code>, 100% SQL Parameterized (<code>?</code>) và mật khẩu băm <code>PBKDF2-HMAC-SHA256</code> + salt.</p></div>
+        <div class="card-box green"><h3>Kiến trúc OOP Sạch (Zero Leakage)</h3><p style="margin:0;font-size:13px;">Kiểm toán AST (<code>test_architecture_audit.py</code>) xác nhận 0 import <code>sqlite3</code>/<code>fastapi</code> trong tầng <code>domain/</code> &amp; <code>application/</code>.</p></div>
+      </div>`
+  },
+
+  // 4. I. KHẢO SÁT - BỨC TRANH DOANH NGHIỆP (Sâu sắc theo yêu cầu user)
+  {
+    name: '4. I. Khảo sát – Bức tranh Doanh nghiệp',
+    title: 'I. Khảo sát: Bức tranh Doanh nghiệp TTTM BaDu Mall',
+    pill: 'Bước I · Khảo sát',
+    note: 'Mở đầu phần Khảo sát bằng bản chất kinh doanh của doanh nghiệp TTTM: TTTM kiếm tiền từ đâu, có tài sản gì và những ai tham gia vận hành hàng ngày?',
+    body: `
+      <div class="kpi-strip">
+        <div class="kpi-pill"><strong>5 Tầng × 3 Khu</strong><span>240 ô sơ đồ · 165 gian thương mại</span></div>
+        <div class="kpi-pill"><strong>123 Khách thuê</strong><span>122 Hợp đồng · Đa ngành hàng</span></div>
+        <div class="kpi-pill"><strong>3 Nhóm tác nhân</strong><span>Khách · Người thuê · BQL (9 vai trò)</span></div>
+        <div class="kpi-pill"><strong>3 Kỳ vận hành</strong><span>125 Hóa đơn · 99 Phiếu thu</span></div>
+      </div>
+      <div class="grid2" style="flex:1;">
+        <div class="card-box">
+          <h3>1. Doanh nghiệp kinh doanh gì để tạo dòng tiền?</h3>
+          <ul class="sub-bullets">
+            <li><b>Doanh thu cốt lõi (~75–80%):</b> Cho thuê dài hạn các gian hàng bán lẻ (T1–T2), F&amp;B/Rạp phim (T3–T5), kiosk &amp; gian chủ lực; kiểm soát chặt <b>tỷ lệ lấp đầy</b> theo tầng.</li>
+            <li><b>Thu hồi chi phí vận hành:</b> Thu hộ điện (công tơ bậc thang), nước sạch và phí quản lý diện tích chung theo m² hàng tháng.</li>
+            <li><b>Kéo lưu lượng khách (Footfall):</b> Tổ chức sự kiện, duyệt ưu đãi khuyến mãi &amp; xử lý sự cố M&amp;E nhanh để shop bán tốt → tái ký hợp đồng.</li>
+          </ul>
+        </div>
+        <div class="card-box green">
+          <h3>2. Đặc thù vận hành đòi hỏi phải số hóa</h3>
+          <ul class="sub-bullets">
+            <li><b>Không phải 1 cửa hàng lẻ:</b> Một đối tác lớn (F&amp;B/Anchor) có thể thuê gộp <b>nhiều gian liền kề</b> trên 1 hợp đồng hoặc tách nhiều hợp đồng qua nhiều kỳ.</li>
+            <li><b>Đơn giá biến động theo thời gian:</b> Giá m² và biểu giá điện nước thay đổi giữa các năm, nhưng hợp đồng &amp; hóa đơn cũ <b>không được phép bị tính sai lùi</b>.</li>
+            <li><b>Nhiều bộ phận cùng chạm vào 1 hợp đồng:</b> Kinh doanh (Ký) ↔ Kế toán (Cọc/Thu) ↔ Kỹ thuật (Chỉ số/Bảo trì) ↔ Giám đốc (Duyệt/Thanh lý).</li>
+          </ul>
+        </div>
+      </div>`
+  },
+
+  // 5. I.1 DOANH NGHIỆP ĐANG GẶP NỖI ĐAU GÌ?
+  {
+    name: '5. I.1. Nỗi đau Vận hành (Vì sao cần Hệ thống?)',
+    title: 'I.1. Khảo sát Nỗi đau Doanh nghiệp khi Quản lý Thủ công',
+    pill: 'Bài toán thực tế',
+    note: 'Thay vì nói chung chung "Excel khó dùng", slide này chỉ ra 5 lỗ hổng mất tiền, tranh chấp và rủi ro pháp lý/kiểm toán trực tiếp buộc doanh nghiệp phải đầu tư phần mềm.',
+    body: `
+      <div class="grid3">
+        <div class="card-box red">
+          <h3>1. Trùng lịch &amp; Mù thông tin trống</h3>
+          <p style="margin:0;font-size:12.5px;">Tra Excel 165 gian theo trí nhớ dễ <b>nhận cọc trùng lịch</b> cùng 1 ô hoặc báo nhầm giá niêm yết; Sales không biết gian nào sắp hết hạn để chào trước 30 ngày.</p>
+        </div>
+        <div class="card-box red">
+          <h3>2. Tính tiền sai &amp; Tranh chấp hóa đơn</h3>
+          <p style="margin:0;font-size:12.5px;">Bàn giao giữa tháng phải chia ngày lẻ (<code>prorated</code>), điện tính 2 bậc (&le;100 / &gt;100 kWh). Đổi bảng giá dễ ghi đè số cũ → khách khiếu nại, chậm thu tiền.</p>
+        </div>
+        <div class="card-box red">
+          <h3>3. Rủi ro nợ xấu &amp; Lọt cọc/thanh lý</h3>
+          <p style="margin:0;font-size:12.5px;">Giao mặt bằng khi chưa thu đủ <b>cọc 3 tháng</b> hoặc cho khách thanh lý rời đi khi vẫn còn hóa đơn chưa thu / chưa chốt đồng hồ cuối kỳ.</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card-box tan">
+          <h3>4. Đứt gãy Bảo trì &amp; Quá tải CSKH</h3>
+          <p style="margin:0;font-size:13px;">Khách thuê báo hỏng qua Zalo cá nhân → không rõ CSKH đã phân công Điều phối/Kỹ thuật viên chưa, sửa xong khách chưa nghiệm thu đã tự đóng phiếu. Khách thuê cũng phải gọi hỏi nợ &amp; xác nhận chuyển khoản thủ công liên tục.</p>
+        </div>
+        <div class="card-box tan">
+          <h3>5. Mất dấu chứng từ &amp; Chậm báo cáo điều hành</h3>
+          <p style="margin:0;font-size:13px;">Nhân viên xóa nhầm hoặc sửa lùi hóa đơn/phiếu thu không để lại vết kiểm toán; Ban Giám đốc muốn biết <b>tỷ lệ lấp đầy từng tầng</b> hay <b>thực thu vs phát hành</b> phải đợi kế toán tổng hợp thủ công nhiều ngày.</p>
+        </div>
+      </div>`
+  },
+
+  // 6. I.2 ĐẶT CÂU HỎI 4W + 1H (PDF Page 6)
+  {
+    name: '6. I.2. Đặt câu hỏi 4W + 1H (Doanh nghiệp)',
+    title: 'I.2. Đặt câu hỏi để thực hiện (4W + 1H)',
+    pill: 'Khảo sát 4W + 1H',
+    note: 'Trả lời 4W+1H theo góc nhìn nghiệp vụ doanh nghiệp trước (ai chịu trách nhiệm, quản lý tài sản/tiền gì, ở không gian nào, chu kỳ nào, nguyên tắc kiểm soát rủi ro nào), sau đó ánh xạ xuống kiến trúc.',
+    body: `
+      <div style="display:grid;grid-template-columns:0.9fr 1.25fr;gap:16px;align-items:center;flex:1;">
+        <svg viewBox="0 0 360 315" xmlns="http://www.w3.org/2000/svg" style="max-height:330px;width:100%;">
+          <circle cx="180" cy="162" r="106" fill="#eaf5dc" stroke="#3b7bb8" stroke-width="2"/>
+          <circle cx="180" cy="162" r="54" fill="#c2590e"/>
+          <text x="180" y="169" text-anchor="middle" fill="#ffeb3b" font-size="21" font-weight="800">4W + 1H</text>
+          <circle cx="180" cy="52" r="21" fill="#5e9616"/><text x="180" y="59" text-anchor="middle" fill="#111" font-weight="800">B</text>
+          <text x="180" y="21" text-anchor="middle" font-size="13" font-weight="800">WHAT</text>
+          <circle cx="72" cy="144" r="21" fill="#17497b"/><text x="72" y="151" text-anchor="middle" fill="#fff" font-weight="800">A</text>
+          <text x="24" y="149" text-anchor="middle" font-size="13" font-weight="800">WHO</text>
+          <circle cx="288" cy="144" r="21" fill="#70b7d8"/><text x="288" y="151" text-anchor="middle" fill="#111" font-weight="800">C</text>
+          <text x="334" y="149" text-anchor="middle" font-size="13" font-weight="800">WHERE</text>
+          <circle cx="246" cy="250" r="21" fill="#94a3b8"/><text x="246" y="257" text-anchor="middle" fill="#111" font-weight="800">D</text>
+          <text x="304" y="255" text-anchor="middle" font-size="13" font-weight="800">WHEN</text>
+          <circle cx="114" cy="250" r="21" fill="#684c27"/><text x="114" y="257" text-anchor="middle" fill="#fff" font-weight="800">E</text>
+          <text x="58" y="255" text-anchor="middle" font-size="13" font-weight="800">HOW</text>
+        </svg>
+        <table>
+          <thead><tr><th>Câu hỏi</th><th>Doanh nghiệp vận hành thực tế ra sao?</th></tr></thead>
+          <tbody>
+            <tr><td><b>A. WHO</b><br><small>Ai dùng?</small></td><td><b>Khách tham quan</b> (tìm shop/sự kiện); <b>123 Khách thuê</b> (xem nợ/báo CK/báo hỏng); <b>9 vai trò BQL</b> tách bạch quyền hạn (<code>admin</code>, <code>manager</code>, <code>lease</code>, <code>bill</code>, <code>cskh</code>, <code>fmcoord</code>, <code>tech</code>, <code>supervisor</code>, <code>marketing</code>).</td></tr>
+            <tr><td><b>B. WHAT</b><br><small>Quản gì?</small></td><td><b>Tài sản mặt bằng</b> (165 gian), <b>Thỏa thuận</b> (ĐK thuê, HĐ nhiều gian, Bàn giao), <b>Tài chính</b> (Chỉ số, Hóa đơn, Phiếu thu, Đối chiếu CK), <b>Vận hành</b> (Bảo trì 7 bước, KM, Sự kiện) &amp; <b>5 Báo cáo</b>.</td></tr>
+            <tr><td><b>C. WHERE</b><br><small>Ở đâu?</small></td><td><b>5 tầng × 3 phân khu (A–B–C)</b> (T1 Thời trang → T3 Ẩm thực → T5 Giải trí), trực quan hóa đồng bộ trên bản đồ sơ đồ mặt bằng 240 ô.</td></tr>
+            <tr><td><b>D. WHEN</b><br><small>Khi nào?</small></td><td>Theo đúng dòng đời thuê: Khách gửi ĐK → Duyệt/Ký/Thu cọc → Bàn giao <code>OPEN</code> → Chốt chỉ số &amp; Xuất hóa đơn hàng tháng → Đóng <code>CLOSE</code>; xử lý sự cố tức thời.</td></tr>
+            <tr><td><b>E. HOW</b><br><small>Ra sao?</small></td><td>Dữ liệu 3NF tập trung, snapshot giá lịch sử, chốt chặn điều kiện ở Service Layer, giao dịch đa bảng bọc ACID &amp; 3 cổng tách biệt nhưng liên thông 1 nguồn.</td></tr>
+          </tbody>
+        </table>
+      </div>`
+  },
+
+  // 7. I.3 MA TRẬN NHU CẦU DOANH NGHIỆP -> CHỨC NĂNG -> TẠI SAO CẦN (Slide đinh!)
+  {
+    name: '7. I.3. Doanh nghiệp Cần gì & Tại sao Cần?',
+    title: 'I.3. Doanh nghiệp Cần gì → Cần Chức năng nào → Tại sao lại Cần?',
+    pill: 'Slide Trọng tâm Khảo sát',
+    note: 'Đây là cầu nối quyết định giữa Khảo sát và Phân tích: Mỗi chức năng trong hệ thống phải trả lời rõ xuất phát từ nhu cầu thật nào của BQL/Khách thuê và hậu quả gì xảy ra nếu thiếu nó.',
+    body: `
+      <table>
+        <thead>
+          <tr>
+            <th style="width:27%;">Nhu cầu Thực tế của Doanh nghiệp</th>
+            <th style="width:31%;">Chức năng Thiết kế trong Phần mềm</th>
+            <th style="width:42%;">Tại sao BẮT BUỘC phải có? (Giá trị / Rủi ro nếu thiếu)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>1. Nắm trạng thái trống 165 gian &amp; chào thuê đúng vị trí, không trùng khách</b></td>
+            <td><span class="badge b-tv1">TV1</span> <b>Sơ đồ 5 tầng tương tác</b> (<code>map_units</code>) + <b>ĐK thuê</b> + <b>Khóa trùng lịch</b> (<code>_has_lease_overlap</code>)</td>
+            <td>Chấm dứt bán trùng 1 ô cho 2 khách trong cùng khoảng thời gian; Sales nhận diện ngay khu vắng khách theo tầng/khu để điều tiết giá hoặc kéo lưu lượng bằng sự kiện.</td>
+          </tr>
+          <tr>
+            <td><b>2. Kéo khách thuê lớn &amp; kiểm soát Sales tự ý giảm giá quá mức</b></td>
+            <td><span class="badge b-tv1">TV1</span> <b>Hợp đồng nhiều gian (M–D)</b> + <b>Chính sách giá</b> (<code>Early ≤12t -10%</code>, <code>Long &gt;36t -15%</code>) + <b>Duyệt &gt;500M</b></td>
+            <td>Cho phép gộp nhiều ô liền kề cho chuỗi/F&amp;B; ép đúng điều kiện thời hạn ưu đãi và buộc <b>Giám đốc phê duyệt</b> hợp đồng giá trị lớn chống thất thoát biên lợi nhuận.</td>
+          </tr>
+          <tr>
+            <td><b>3. "Cầm đằng chuôi" trước khi cho khách mở shop &amp; khi thanh lý rời mall</b></td>
+            <td><span class="badge b-both">TV1↔TV2</span> <b>Bàn giao <code>OPEN</code></b> (đủ cọc 3 tháng) + <b>Quyết toán <code>CLOSE</code></b> (đủ HĐ + nợ = 0)</td>
+            <td>Khóa cứng bằng State Guard: chưa nộp đủ cọc thì chưa được nhận gian; còn 1 đồng công nợ hoặc thiếu chỉ số chốt đồng hồ cuối kỳ thì chưa cho thanh lý hoàn cọc.</td>
+          </tr>
+          <tr>
+            <td><b>4. Tính đúng từng đồng thuê lẻ ngày, điện bậc thang, không sai khi đổi giá</b></td>
+            <td><span class="badge b-tv2">TV2</span> <b>Chốt chỉ số liên tiếp</b> + <b>Hóa đơn M–D</b> + <b>Snapshot giá</b> trên <code>lease_items</code>/<code>invoice_lines</code></td>
+            <td>Minh bạch công thức <code>days/days_in_month</code> và điện 2 bậc (<code>0..100</code> &amp; <code>&gt;100 kWh</code>); khi BQL nâng đơn giá mới, toàn bộ HĐ và hóa đơn cũ giữ nguyên lịch sử tuyệt đối.</td>
+          </tr>
+          <tr>
+            <td><b>5. Dòng tiền sạch, chống xóa lén chứng từ &amp; khách tự đối chiếu nợ</b></td>
+            <td><span class="badge b-tv2">TV2</span> <b>Phiếu thu phân bổ đa HĐ</b> + <b>Hoàn tác <code>voided</code></b> + <b>Báo CK</b> + <b>RBAC 9 vai trò</b></td>
+            <td>Khách chuyển khoản 1 lần trả cho nhiều tháng/nhiều gian; kế toán sai chỉ được lập hoàn tác lưu vết chứ không xóa cứng chứng từ; khách tự tra nợ giảm tải gọi điện CSKH.</td>
+          </tr>
+          <tr>
+            <td><b>6. Xử lý sự cố kịp thời &amp; Ban Giám đốc điều hành bằng số liệu tức thì</b></td>
+            <td><span class="badge b-both">Ops + TV2</span> <b>Bảo trì 7 bước</b> (có làm lại) + <b>5 Báo cáo BC1–BC5</b> xuất Excel/PDF</td>
+            <td>Sự cố M&amp;E không trôi tin nhắn, có bước khách/giám sát nghiệm thu; Giám đốc xem ngay lấp đầy (<code>BC1</code>), HĐ hết hạn 30 ngày (<code>BC2</code>), nợ quá hạn (<code>BC4</code>), thực thu (<code>BC5</code>).</td>
+          </tr>
+        </tbody>
+      </table>`
+  },
+
+  // 8. I.4 NỘI DUNG KHẢO SÁT & PHẠM VI (PDF Page 7)
+  {
+    name: '8. I.4. Nội dung Khảo sát & Phạm vi',
+    title: 'I.4. Nội dung khảo sát (Hiện trạng – Đề xuất – Phạm vi)',
+    pill: 'Chuẩn Slide 7 PDF',
+    note: 'Tổng hợp lại 4 gạch đầu dòng kinh điển trong slide trang 7 của Thầy Thăng: Đặt vấn đề, Mô tả hệ thống cũ & nhược điểm, Đề xuất hệ thống mới & yêu cầu, Phạm vi ranh giới rõ ràng.',
+    body: `
+      <div class="grid2" style="flex:1;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-box">
+            <h3>1. Đặt vấn đề – Ý nghĩa của hệ thống</h3>
+            <p style="margin:0;font-size:13px;">Số hóa toàn diện chuỗi giá trị TTTM trên <b>1 nền dữ liệu 3NF duy nhất</b>, nối liền 3 cổng: <b>Khách tham quan</b> (trải nghiệm) – <b>Người thuê</b> (minh bạch) – <b>Ban Quản lý</b> (kiểm soát dòng tiền &amp; hiệu suất khai thác).</p>
+          </div>
+          <div class="card-box red">
+            <h3>2. Tóm tắt Hệ thống cũ &amp; Nhược điểm chính</h3>
+            <ul class="sub-bullets">
+              <li>Lưu trữ phân tán giữa file Excel mặt bằng, sổ thu chi giấy và nhóm chat Zalo.</li>
+              <li>Không ngăn được trùng lịch thuê, nhầm công thức điện bậc thang hoặc xóa nhầm hóa đơn.</li>
+              <li>Tổng hợp báo cáo cuối tháng chậm, không đối chiếu tức thời giữa công nợ và thanh lý.</li>
+            </ul>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-box green">
+            <h3>3. Đề xuất Hệ thống mới &amp; Yêu cầu</h3>
+            <ul class="sub-bullets">
+              <li><b>Nghiệp vụ liên hoàn:</b> Phủ trọn 2 phân hệ TV1 (Mặt bằng/HĐ) ↔ TV2 (Phí/Công nợ/Báo cáo) + Bảo trì 7 bước.</li>
+              <li><b>An toàn &amp; Lịch sử:</b> Hash mật khẩu PBKDF2-SHA256, RBAC tại Service Layer, ACID Rollback, snapshot đơn giá.</li>
+              <li><b>Báo cáo chuẩn:</b> Xuất <code>.xlsx</code>, <code>.pdf</code> font tiếng Việt sạch đẹp, khớp đáp án tính tay 100%.</li>
+            </ul>
+          </div>
+          <div class="card-box tan">
+            <h3>4. Phạm vi của Hệ thống mới</h3>
+            <ul class="sub-bullets">
+              <li><b>Trong phạm vi:</b> Sơ đồ 5 tầng, ĐK thuê, HĐ M–D, Bàn giao, Chỉ số, Hóa đơn, Thu tiền, Bảo trì, KM/Sự kiện, 5 Báo cáo.</li>
+              <li><b>Ngoài phạm vi:</b> Kết nối ví/ngân hàng thật (chỉ mô phỏng báo CK &amp; đối chiếu), hóa đơn điện tử thuế, IoT công tơ, bãi xe.</li>
+            </ul>
+          </div>
+        </div>
+      </div>`
+  },
+
+  // 9. I.5 XÁC ĐỊNH OUTPUT CỦA KHẢO SÁT (PDF Page 5)
+  {
+    name: '9. I.5. Xác định Output của Khảo sát',
+    title: 'Xác định Output của Khảo sát',
+    pill: 'Chuẩn Slide 5 PDF',
+    note: 'Output khảo sát là Input trực tiếp cho bước Phân tích. Thầy Thăng yêu cầu 4 khối A (Biểu mẫu), B (Báo cáo), C (Dữ liệu), D (Quy trình) — mỗi khối đều gắn rõ công dụng doanh nghiệp.',
+    body: `
+      <div style="display:grid;grid-template-columns:1.45fr 0.78fr;gap:20px;align-items:center;flex:1;">
+        <div>
+          <div class="grad-bar gb-green">
+            <div class="gb-text"><b>Biểu mẫu (BM01–BM07):</b> ĐK thuê, Hợp đồng M–D, Biên bản Bàn giao, Phiếu Chỉ số, Hóa đơn, Phiếu thu, Phiếu Bảo trì<br><span style="font-weight:400;font-size:11.5px;">→ Chuẩn hóa toàn bộ chứng từ giao dịch với khách thuê</span></div>
+            <div class="sphere">A</div>
+          </div>
+          <div class="grad-bar gb-blue">
+            <div class="gb-text"><b>Báo cáo (BC1–BC5):</b> Lấp đầy tầng, HĐ đến hạn 30 ngày, Tiêu thụ điện nước, Công nợ hóa đơn, Phí &amp; Thực thu<br><span style="font-weight:400;font-size:11.5px;">→ Phục vụ Giám đốc, Kinh doanh &amp; Kế toán điều hành</span></div>
+            <div class="sphere">B</div>
+          </div>
+          <div class="grad-bar gb-sky">
+            <div class="gb-text"><b>Dữ liệu (2.094 SQL):</b> 165 gian hàng, 123 khách, 122 HĐ, 125 HĐơn, 99 phiếu thu trải 3 kỳ (09–11/2026)<br><span style="font-weight:400;font-size:11.5px;">→ Đủ biên lịch sử, hủy hóa đơn, quá hạn để kiểm chứng tính tay</span></div>
+            <div class="sphere">C</div>
+          </div>
+          <div class="grad-bar gb-tan">
+            <div class="gb-text"><b>Quy trình (5 Luồng):</b> Cho thuê &amp; Cọc, Ghi số &amp; Thu nợ, Thanh lý hoàn cọc, Bảo trì 7 bước, Marketing/Sự kiện<br><span style="font-weight:400;font-size:11.5px;">→ Ràng buộc thứ tự bước &amp; người chịu trách nhiệm</span></div>
+            <div class="sphere">D</div>
+          </div>
+        </div>
+        <div class="callout">
+          Là Input trực tiếp<br>của bước Phân tích
+          <hr style="border:none;border-top:1px solid #b5c3d1;margin:12px 0;">
+          <div style="font-size:12.5px;font-weight:500;text-align:left;color:#27425d;line-height:1.45;">
+            ✔ Đủ <b>7 Biểu mẫu</b> vào/ra.<br>
+            ✔ Đủ <b>5 Báo cáo</b> quản trị.<br>
+            ✔ Bộ <b>Seed 3 kỳ</b> &amp; <b>Đáp án tính tay</b> đối chứng số liệu.
+          </div>
+        </div>
+      </div>`
+  },
+
+  // 10. II. OUTPUT PHÂN TÍCH (PDF Page 8 & 9)
+  {
+    name: '10. II. Xác định Output của Phân tích',
+    title: 'II. Xác định Output của Phân tích',
+    pill: 'Chuẩn Slide 9 PDF',
+    note: 'Chuyển hóa 4 khối Output Khảo sát thành 3 góc nhìn chuẩn của Phân tích: Chức năng (BFD/Use Case), Chức năng–Dữ liệu (DFD & Quy tắc) và Dữ liệu (ERD).',
+    body: `
+      <div style="display:flex;align-items:center;justify-content:space-around;margin:8px 0 6px;">
+        <div style="width:132px;height:132px;border-radius:50%;border:14px solid #755b33;display:grid;place-items:center;text-align:center;font-weight:800;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.12);">Chức<br>năng</div>
+        <div style="font-size:34px;color:#4f94c8;font-weight:900;">❯</div>
+        <div style="width:132px;height:132px;border-radius:50%;border:14px solid #15569b;display:grid;place-items:center;text-align:center;font-weight:800;font-size:16.5px;box-shadow:0 4px 12px rgba(0,0,0,.12);">Chức năng<br>– Dữ liệu</div>
+        <div style="font-size:34px;color:#4f94c8;font-weight:900;">❯</div>
+        <div style="width:132px;height:132px;border-radius:50%;border:14px solid #2b7b9b;display:grid;place-items:center;text-align:center;font-weight:800;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.12);">Dữ<br>liệu</div>
+      </div>
+      <div class="grid3">
+        <div class="card-box">
+          <h3>Sơ đồ Phân cấp Chức năng (BFD)</h3>
+          <p style="font-size:12.5px;margin:0;">Cây BFD <b>3 cấp · 6 nhánh cấp 2</b> (3 chung + 3 nghiệp vụ) kèm bảng <b>10 Use Case cốt lõi</b>, từng nút lá ánh xạ 1–1 tới màn hình/Service thực chạy.</p>
+        </div>
+        <div class="card-box green">
+          <h3>Luồng Dữ liệu (DFD) &amp; Quy tắc</h3>
+          <p style="font-size:12.5px;margin:0;">Mô tả đường đi dữ liệu qua 3 cổng và đặc tả <b>8 Quy tắc nghiệp vụ (<code>QT01–QT08</code>)</b> — mọi luật đều nằm ở Domain/BLL, không dồn lên UI.</p>
+        </div>
+        <div class="card-box tan">
+          <h3>Thực thể Liên kết (ERD)</h3>
+          <p style="font-size:12.5px;margin:0;">Phân tách thực thể cụ thể/trừu tượng và chuẩn hóa <b>4 liên kết <code>n–n</code></b> mang thuộc tính snapshot lịch sử.</p>
+        </div>
+      </div>`
+  },
+
+  // 11. II.1 SƠ ĐỒ PHÂN CẤP CHỨC NĂNG BFD (PDF Page 10 & 11)
+  {
+    name: '11. II.1. Sơ đồ Phân cấp Chức năng (BFD)',
+    title: 'II.1. Sơ đồ phân cấp chức năng (BFD 3 cấp)',
+    pill: 'Chuẩn Slide 10–11 PDF',
+    note: 'Nhấn mạnh yêu cầu Thầy Thăng (Trang 11): BFD mô tả chức năng chương trình (gắn Form), có đủ 3 nhóm chung (Quản trị, Danh mục, Báo cáo) + các nhánh nghiệp vụ riêng cân đối.',
+    body: `
+      <svg viewBox="0 0 1060 285" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:315px;">
+        <rect x="315" y="6" width="430" height="36" rx="4" fill="#fff" stroke="#154273" stroke-width="2.2"/>
+        <text x="530" y="29" text-anchor="middle" font-size="14" font-weight="800" fill="#154273">F1. Hệ thống Quản lý TTTM BaDu Mall V9.5</text>
+        <path d="M530 42v20M90 62h880M90 62v18M266 62v18M442 62v18M618 62v18M794 62v18M970 62v18" stroke="#154273" stroke-width="1.8" fill="none"/>
+        <g font-size="11.5" font-weight="700" text-anchor="middle">
+          <rect x="12" y="80" width="156" height="44" rx="4" fill="#eef4fb" stroke="#154273"/><text x="90" y="99">F1.1 Quản trị HT</text><text x="90" y="114" font-size="10" fill="#4b5e73">(Chức năng chung)</text>
+          <rect x="188" y="80" width="156" height="44" rx="4" fill="#eef4fb" stroke="#154273"/><text x="266" y="99">F1.2 Danh mục</text><text x="266" y="114" font-size="10" fill="#4b5e73">(Chức năng chung)</text>
+          <rect x="364" y="80" width="156" height="44" rx="4" fill="#e6f4ef" stroke="#1d6a5f" stroke-width="2"/><text x="442" y="99">F1.3 Mặt bằng [TV1]</text><text x="442" y="114" font-size="10" fill="#1d6a5f">(Nghiệp vụ riêng)</text>
+          <rect x="540" y="80" width="156" height="44" rx="4" fill="#fff3e2" stroke="#c46b25" stroke-width="2"/><text x="618" y="99">F1.4 Phí &amp; Nợ [TV2]</text><text x="618" y="114" font-size="10" fill="#a85513">(Nghiệp vụ riêng)</text>
+          <rect x="716" y="80" width="156" height="44" rx="4" fill="#f3f6f9" stroke="#52647a"/><text x="794" y="99">F1.5 Vận hành</text><text x="794" y="114" font-size="10" fill="#52647a">(Nghiệp vụ riêng)</text>
+          <rect x="892" y="80" width="156" height="44" rx="4" fill="#eef4fb" stroke="#154273"/><text x="970" y="99">F1.6 Báo cáo TK</text><text x="970" y="114" font-size="10" fill="#4b5e73">(Chức năng chung)</text>
+        </g>
+        <g font-size="10.5" fill="#172b45">
+          <rect x="12" y="138" width="156" height="132" rx="4" fill="#fff" stroke="#7f9bb8"/>
+          <text x="20" y="160">F1.1.1 Login PBKDF2</text><text x="20" y="184">F1.1.2 RBAC 9 vai trò</text><text x="20" y="208">F1.1.3 Audit Log</text><text x="20" y="232">F1.1.4 Khôi phục Seed</text>
+          <rect x="188" y="138" width="156" height="132" rx="4" fill="#fff" stroke="#7f9bb8"/>
+          <text x="196" y="160">F1.2.1 Gian &amp; Sơ đồ 5T</text><text x="196" y="184">F1.2.2 Khách thuê</text><text x="196" y="208">F1.2.3 Biểu giá điện/nước</text><text x="196" y="232">F1.2.4 P.thức thanh toán</text>
+          <rect x="364" y="138" width="156" height="132" rx="4" fill="#fff" stroke="#1d6a5f"/>
+          <text x="372" y="160">F1.3.1 Duyệt ĐK thuê</text><text x="372" y="184">F1.3.2 Hợp đồng (M-D)</text><text x="372" y="208">F1.3.3 Bàn giao OPEN/CLOSE</text><text x="372" y="232">F1.3.4 Quyết toán / Gia hạn</text>
+          <rect x="540" y="138" width="156" height="132" rx="4" fill="#fff" stroke="#c46b25"/>
+          <text x="548" y="160">F1.4.1 Chốt &amp; sửa chỉ số</text><text x="548" y="184">F1.4.2 Hóa đơn (M-D)</text><text x="548" y="208">F1.4.3 Phiếu thu (M-D)</text><text x="548" y="232">F1.4.4 Đối chiếu báo CK</text>
+          <rect x="716" y="138" width="156" height="132" rx="4" fill="#fff" stroke="#7f9bb8"/>
+          <text x="724" y="160">F1.5.1 Bảo trì 7 trạng thái</text><text x="724" y="184">F1.5.2 Duyệt Khuyến mãi</text><text x="724" y="208">F1.5.3 Sự kiện &amp; Thông báo</text><text x="724" y="232">F1.5.4 Phản ánh khách</text>
+          <rect x="892" y="138" width="156" height="132" rx="4" fill="#fff" stroke="#7f9bb8"/>
+          <text x="900" y="160">F1.6.1 BC1 Tỷ lệ lấp đầy</text><text x="900" y="184">F1.6.2 BC2 HĐ đến hạn</text><text x="900" y="208">F1.6.3 BC3 Điện &amp; Nước</text><text x="900" y="232">F1.6.4 BC4-5 &amp; Export</text>
+        </g>
+      </svg>
+      <p style="font-size:12.5px;margin:0;color:#244568;"><b>Truy vết A ↔ B:</b> 100% <b>24 nút lá</b> trên cây BFD đều ánh xạ trực tiếp tới tab màn hình tại <code>frontend/index.html</code> và phương thức Service tương ứng trong <code>src/badu_mall/application/</code> (không có nút BFD "chết").</p>`
+  },
+
+  // 12. II.1b ÁNH XẠ 10 USE CASE CỐT LÕI
+  {
+    name: '12. II.1b. 10 Use Case & Liên phân hệ',
+    title: 'II.1b. Truy vết 10 Use Case Cốt lõi & Luồng Liên phân hệ TV1 ↔ TV2',
+    pill: 'Rubric 1.1 & 3.1',
+    note: 'Chứng minh 2 phân hệ TV1 và TV2 KHÔNG phải 2 bài 1 người ghép rời chung menu: có ít nhất 3 luồng liên thông nghiệp vụ chặt chẽ (UC05 Cọc-Bàn giao, UC08 Quyết toán đóng HĐ, UC10 Báo cáo tổng hợp).',
+    body: `
+      <table>
+        <thead><tr><th>Mã</th><th>Tên Use Case</th><th>Tác nhân / Vai trò RBAC</th><th>Nhánh</th><th>Service / Phương thức đối ứng (Code thật)</th></tr></thead>
+        <tbody>
+          <tr><td><b>UC01</b></td><td>Đăng nhập &amp; Chặn quyền RBAC</td><td>Nhân viên (9 vai trò), Người thuê</td><td><span class="badge b-both">Chung</span></td><td><code>AuthService.login_staff/tenant</code>, <code>AuthGuard</code></td></tr>
+          <tr><td><b>UC02</b></td><td>Quản lý Gian hàng trên Sơ đồ 5 tầng</td><td>NV Kinh doanh, Admin</td><td><span class="badge b-tv1">TV1</span></td><td><code>LeasingService.save_map_space</code></td></tr>
+          <tr><td><b>UC03</b></td><td>Khách gửi ĐK thuê → Chuyển Hợp đồng nháp</td><td>Khách → NV Kinh doanh</td><td><span class="badge b-tv1">TV1</span></td><td><code>convert_application_to_lease</code></td></tr>
+          <tr><td><b>UC04</b></td><td>Lập HĐ nhiều gian (M–D), Duyệt &gt;500M &amp; Ký</td><td>NV Kinh doanh, Giám đốc BQL</td><td><span class="badge b-tv1">TV1</span></td><td><code>save_draft_lease</code>, <code>change_lease_status</code></td></tr>
+          <tr><td><b>UC05</b></td><td><b>Thu đủ cọc 3 tháng → Bàn giao <code>OPEN</code></b></td><td>Kế toán [TV2] ↔ Kinh doanh [TV1]</td><td><span class="badge b-both">Liên PH</span></td><td><code>collect_deposit</code> → <code>handover(..., OPEN)</code></td></tr>
+          <tr><td><b>UC06</b></td><td>Chốt chỉ số liên tiếp &amp; Lập Hóa đơn (M–D)</td><td>KTV / Kế toán</td><td><span class="badge b-tv2">TV2</span></td><td><code>BillingService.record_meter</code>, <code>issue_invoice</code></td></tr>
+          <tr><td><b>UC07</b></td><td>Báo chuyển khoản → Lập Phiếu thu đa HĐ (M–D)</td><td>Người thuê ↔ Kế toán</td><td><span class="badge b-tv2">TV2</span></td><td><code>submit_payment_claim</code> → <code>create_receipt</code></td></tr>
+          <tr><td><b>UC08</b></td><td><b>Trả mặt bằng <code>CLOSE</code> &amp; Quyết toán hoàn cọc</b></td><td>Kinh doanh [TV1] ↔ Kế toán [TV2] ↔ Giám đốc</td><td><span class="badge b-both">Liên PH</span></td><td><code>settle_and_close_lease</code> (đọc HĐ/nợ bên TV2)</td></tr>
+          <tr><td><b>UC09</b></td><td>Quy trình Bảo trì 7 bước (có nghiệm thu làm lại)</td><td>Thuê ↔ CSKH ↔ Điều phối ↔ KTV ↔ GS</td><td><span class="badge b-both">Vận hành</span></td><td><code>OperationsService.process_ticket_staff</code></td></tr>
+          <tr><td><b>UC10</b></td><td><b>Tổng hợp Báo cáo BC1–BC5 &amp; Xuất Excel/PDF</b></td><td>Giám đốc, Kinh doanh, Kế toán</td><td><span class="badge b-both">Liên PH</span></td><td><code>ReportService.generate</code>, <code>export_report</code></td></tr>
+        </tbody>
+      </table>`
+  },
+
+  // 13. II.2 SƠ ĐỒ THỰC THỂ LIÊN KẾT ERD (PDF Page 12)
+  {
+    name: '13. II.2. Sơ đồ Thực thể Liên kết (ERD)',
+    title: 'II.2. Sơ đồ thực thể liên kết (ERD) & Thuộc tính Lịch sử',
+    pill: 'Chuẩn Slide 12 PDF',
+    note: 'Câu hỏi vấn đáp kinh điển (Rubric 3.2): Tại sao phải tách bảng trung gian n-n và lưu thêm cột snapshot trên LeaseItem và InvoiceLine? Trả lời bằng kịch bản tăng giá thuê/điện năm 2027.',
+    body: `
+      <div class="grid2" style="align-items:start;">
+        <div>
+          <ul class="bullets">
+            <li><b>Thực thể cụ thể (hữu hình):</b> <code>Space</code> (Gian hàng), <code>MapUnit</code> (Ô sơ đồ), <code>Tenant</code> (Khách thuê), <code>UserAccount</code>, <code>MaintenanceTicket</code>, <code>MallEvent</code>.</li>
+            <li><b>Thực thể trừu tượng (giao dịch):</b> <code>Lease</code> (Hợp đồng), <code>MeterReading</code> (Chỉ số), <code>Invoice</code> (Hóa đơn), <code>Receipt</code> (Phiếu thu), <code>PaymentClaim</code>, <code>Promotion</code>.</li>
+            <li><b>Quan hệ 1–0..1:</b> <code>MapUnit (0..1) ↔ (0..1) Space</code> (ô thương mại gắn tối đa 1 gian hàng).</li>
+            <li><b>Quan hệ 1–n:</b> <code>Tenant — Lease</code>; <code>Lease — MeterReading</code>; <code>Lease — Invoice</code>.</li>
+            <li><b>4 Liên kết n–n có thuộc tính:</b> <code>LeaseItem</code>, <code>InvoiceLine</code>, <code>ReceiptAllocation</code>, <code>EventRegistration</code>.</li>
+          </ul>
+          <div class="card-box tan" style="margin-top:8px;">
+            <h3>Tại sao phải lưu Snapshot Lịch sử ở bảng n–n?</h3>
+            <p style="margin:0;font-size:12.5px;">Khi BQL tăng giá cơ sở <code>Space.rate</code> hoặc bảng giá <code>ServiceRateConfig</code> cho năm sau, toàn bộ hợp đồng &amp; hóa đơn đã phát hành từ các kỳ trước <b>phải giữ nguyên giá trị cũ</b> nhờ <code>monthly_rent_snapshot</code> (<code>lease_items</code>) và <code>unit_price</code> (<code>invoice_lines</code>).</p>
+          </div>
+        </div>
+        <div class="card-box" style="padding:10px;">
+          <svg viewBox="0 0 470 290" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+            <rect x="12" y="14" width="100" height="38" rx="4" fill="#eef4fb" stroke="#154273" stroke-width="1.6"/><text x="62" y="38" text-anchor="middle" font-size="11.5" font-weight="700">TENANT (K)</text>
+            <rect x="175" y="14" width="110" height="38" rx="4" fill="#e6f4ef" stroke="#1d6a5f" stroke-width="1.8"/><text x="230" y="38" text-anchor="middle" font-size="11.5" font-weight="700">LEASE (HĐ)</text>
+            <rect x="345" y="14" width="112" height="38" rx="4" fill="#e6f4ef" stroke="#1d6a5f" stroke-width="1.6"/><text x="401" y="38" text-anchor="middle" font-size="11.5" font-weight="700">SPACE (Gian)</text>
+            <rect x="250" y="78" width="142" height="44" rx="4" fill="#fff3e2" stroke="#c46b25" stroke-width="1.8"/><text x="321" y="96" text-anchor="middle" font-size="10.5" font-weight="700">LEASE_ITEM (n–n)</text><text x="321" y="112" text-anchor="middle" font-size="9.5">area &amp; rent_snapshot</text>
+            <path d="M112 33h63M230 52v48h20M401 52v48h-9" stroke="#154273" stroke-width="1.6" fill="none"/>
+            <text x="122" y="26" font-size="10" font-weight="700">1</text><text x="158" y="26" font-size="10" font-weight="700">n</text>
+            <text x="235" y="68" font-size="10" font-weight="700">n</text><text x="406" y="68" font-size="10" font-weight="700">n</text>
+
+            <rect x="12" y="146" width="112" height="38" rx="4" fill="#eef4fb" stroke="#154273" stroke-width="1.6"/><text x="68" y="170" text-anchor="middle" font-size="11" font-weight="700">METER_READING</text>
+            <rect x="175" y="146" width="110" height="38" rx="4" fill="#fff3e2" stroke="#c46b25" stroke-width="1.8"/><text x="230" y="170" text-anchor="middle" font-size="11.5" font-weight="700">INVOICE (HĐơn)</text>
+            <rect x="345" y="146" width="112" height="38" rx="4" fill="#fff8ec" stroke="#c46b25"/><text x="401" y="164" text-anchor="middle" font-size="10.5" font-weight="700">INVOICE_LINE</text><text x="401" y="177" text-anchor="middle" font-size="9">qty, unit_price</text>
+
+            <rect x="12" y="226" width="112" height="42" rx="4" fill="#eef4fb" stroke="#154273" stroke-width="1.6"/><text x="68" y="251" text-anchor="middle" font-size="11.5" font-weight="700">RECEIPT (Thu)</text>
+            <rect x="165" y="222" width="150" height="48" rx="4" fill="#fff3e2" stroke="#c46b25" stroke-width="1.8"/><text x="240" y="242" text-anchor="middle" font-size="10.5" font-weight="700">ALLOCATION (n–n)</text><text x="240" y="258" text-anchor="middle" font-size="9.5">allocated_amount &gt; 0</text>
+            <rect x="345" y="226" width="112" height="42" rx="4" fill="#f3f6f9" stroke="#52647a"/><text x="401" y="251" text-anchor="middle" font-size="10.5" font-weight="700">TICKET + HISTORY</text>
+
+            <path d="M210 52v94M188 52v50H68v44M285 165h60M124 247h41M230 184v38" stroke="#154273" stroke-width="1.6" fill="none"/>
+            <text x="195" y="140" font-size="10" font-weight="700">n</text><text x="292" y="159" font-size="10" font-weight="700">1..n</text>
+            <text x="132" y="240" font-size="10" font-weight="700">n</text><text x="235" y="199" font-size="10" font-weight="700">n</text>
+          </svg>
+        </div>
+      </div>`
+  },
+
+  // 14. II.3 SƠ ĐỒ LUỒNG DỮ LIỆU & 8 QUY TẮC NGHIỆP VỤ (PDF Page 13)
+  {
+    name: '14. II.3. DFD & 8 Quy tắc Nghiệp vụ',
+    title: 'II.3. Sơ đồ luồng dữ liệu (DFD) & 8 Quy tắc nghiệp vụ',
+    pill: 'Chuẩn Slide 13 PDF',
+    note: 'Giải thích cho Hội đồng: DFD chỉ rõ luồng dữ liệu đi qua các tác nhân ngoài – xử lý – kho dữ liệu, còn 8 Quy tắc nghiệp vụ (QT01-QT08) chính là luật giữ cho dòng dữ liệu đó sạch.',
+    body: `
+      <div class="grid2" style="align-items:center;">
+        <div>
+          <svg viewBox="0 0 490 278" style="width:100%;border:1px solid #d4e1ec;border-radius:8px;background:#fbfdff;">
+            <rect x="12" y="22" width="98" height="36" fill="#fff" stroke="#154273" stroke-width="1.6"/><text x="61" y="44" text-anchor="middle" font-size="11" font-weight="700">Khách / Thuê</text>
+            <ellipse cx="236" cy="40" rx="74" ry="25" fill="#e6f4ef" stroke="#1d6a5f" stroke-width="1.7"/><text x="236" y="44" text-anchor="middle" font-size="11" font-weight="700">1.0 Cho thuê [TV1]</text>
+            <path d="M356 25h120M356 55h120" stroke="#154273" stroke-width="1.8"/><text x="416" y="44" text-anchor="middle" font-size="10.5" font-weight="600">D1: Spaces / Leases</text>
+
+            <ellipse cx="236" cy="136" rx="74" ry="25" fill="#fff3e2" stroke="#c46b25" stroke-width="1.7"/><text x="236" y="140" text-anchor="middle" font-size="11" font-weight="700">2.0 Tính phí [TV2]</text>
+            <path d="M356 121h120M356 151h120" stroke="#154273" stroke-width="1.8"/><text x="416" y="140" text-anchor="middle" font-size="10.5" font-weight="600">D2: Invoices / Receipts</text>
+
+            <ellipse cx="236" cy="232" rx="74" ry="25" fill="#eef4fb" stroke="#154273" stroke-width="1.7"/><text x="236" y="236" text-anchor="middle" font-size="11" font-weight="700">3.0 Báo cáo [BC1-5]</text>
+            <rect x="12" y="214" width="98" height="36" fill="#fff" stroke="#154273" stroke-width="1.6"/><text x="61" y="236" text-anchor="middle" font-size="11" font-weight="700">Giám đốc BQL</text>
+
+            <path d="M110 40h50" stroke="#1d64b8" stroke-width="1.7" marker-end="url(#arrBlue)" fill="none"/>
+            <path d="M310 40h44" stroke="#1d64b8" stroke-width="1.7" marker-end="url(#arrBlue)" fill="none"/>
+            <path d="M236 65v44" stroke="#1d6a5f" stroke-width="1.7" marker-end="url(#arrTeal)" fill="none"/>
+            <path d="M310 136h44" stroke="#1d64b8" stroke-width="1.7" marker-end="url(#arrBlue)" fill="none"/>
+            <path d="M236 161v44" stroke="#1d64b8" stroke-width="1.7" marker-end="url(#arrBlue)" fill="none"/>
+            <path d="M162 232h-50" stroke="#1d64b8" stroke-width="1.7" marker-end="url(#arrBlue)" fill="none"/>
+
+            <text x="114" y="32" font-size="9">ĐK/Cọc</text><text x="242" y="92" font-size="9">HĐ Active</text>
+            <text x="242" y="187" font-size="9">Công nợ/Thu</text><text x="118" y="224" font-size="9">BC1–5</text>
+          </svg>
+          <p style="font-size:11.5px;color:#4b5e73;margin:5px 0 0;">Ký hiệu chuẩn (Slide 13 PDF): <b>Bầu dục</b> = Xử lý · <b>2 nét song song</b> = Kho dữ liệu · <b>Chữ nhật</b> = Tác nhân ngoài.</p>
+        </div>
+        <div class="card-box">
+          <h3>8 Quy tắc nghiệp vụ cài tại Domain/BLL</h3>
+          <ul style="font-size:12px;padding-left:16px;margin:2px 0;line-height:1.42;">
+            <li><b>QT01:</b> Chống trùng lịch thuê (<code>_has_lease_overlap</code>), cấm thuê gian <code>off</code>.</li>
+            <li><b>QT02:</b> Ưu đãi theo kỳ (<code>Early &le;12t</code>, <code>Long &gt;36t</code>) &amp; HĐ &gt;500M phải qua Giám đốc duyệt.</li>
+            <li><b>QT03:</b> Bàn giao <code>OPEN</code> đòi đã ký &amp; thu đủ cọc &ge; <code>3 × rent</code>.</li>
+            <li><b>QT04:</b> Chỉ số điện/nước đơn điệu tăng (<code>e1 &ge; e0</code>, <code>w1 &ge; w0</code>) &amp; nối tiếp kỳ.</li>
+            <li><b>QT05:</b> Tiền thuê tính theo ngày giao kỳ + điện 2 bậc + VAT 10%.</li>
+            <li><b>QT06:</b> Thu &le; nợ từng hóa đơn; hoàn tác dùng <code>voided</code>, cấm xóa cứng.</li>
+            <li><b>QT07:</b> Thanh lý <code>Closed</code> chỉ khi đủ hóa đơn kỳ + chỉ số <code>CLOSE</code> + nợ = 0.</li>
+            <li><b>QT08:</b> Bảo trì 7 bước (có vòng làm lại) + <code>AuthGuard</code> chặn quyền ngay tại BLL.</li>
+          </ul>
+        </div>
+      </div>`
+  },
+
+  // 15. III. THIẾT KẾ & OUTPUT THIẾT KẾ (PDF Page 14 & 15)
+  {
+    name: '15. III. Output của Thiết kế',
+    title: 'III. Xác định Output của Thiết kế',
+    pill: 'Chuẩn Slide 15 PDF',
+    note: 'Trình bày đúng luồng Input → Thiết kế theo chuẩn → Output của Thầy Thăng (Slide 15 PDF): chuyển PCCN, LDL, TTLK thành 3 sản phẩm Thiết kế Giao diện, Thiết kế CSDL 3NF và Thiết kế Biểu mẫu/Báo cáo.',
+    body: `
+      <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex:1;">
+        <div style="display:flex;flex-direction:column;gap:12px;width:210px;">
+          <div style="background:linear-gradient(180deg,#b79f7d,#725a37);color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;">Sơ đồ PCCN (BFD)</div>
+          <div style="background:linear-gradient(180deg,#b79f7d,#725a37);color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;">Sơ đồ LDL (DFD)</div>
+          <div style="background:linear-gradient(180deg,#b79f7d,#725a37);color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;">Sơ đồ TTLK (ERD)</div>
+        </div>
+        <div style="font-size:34px;color:#64748b;">▶</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="width:164px;height:164px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #f5da3b, #a17c06);border:11px solid #cbd5e1;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.18);">Thiết kế</div>
+          <div style="font-size:24px;color:#64748b;">▼</div>
+          <div style="border:2px solid #154273;border-radius:999px;padding:7px 20px;font-weight:800;font-size:13px;color:#154273;background:#eef5fc;">Chuẩn: 3NF · 3-Layer DIP · 4 GoF Patterns</div>
+        </div>
+        <div style="font-size:34px;color:#64748b;">▶</div>
+        <div style="display:flex;flex-direction:column;gap:12px;width:230px;">
+          <div style="background:linear-gradient(180deg,#2b6cb0,#12355b);color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;">TK Giao diện (3 Cổng + SVG)</div>
+          <div style="background:linear-gradient(180deg,#2b6cb0,#12355b);color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;">TK CSDL 3NF (25 Bảng)</div>
+          <div style="background:linear-gradient(180deg,#2b6cb0,#12355b);color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;">TK Biểu mẫu &amp; 5 Báo cáo</div>
+        </div>
+      </div>`
+  },
+
+  // 16. III.1 THIẾT KẾ CSDL 3NF (PDF Page 16 & 17)
+  {
+    name: '16. III.1. Thiết kế CSDL 3NF (25 Bảng)',
+    title: 'Thiết kế CSDL (Chuyển ERD → 25 Bảng Quan hệ 3NF)',
+    pill: 'Chuẩn Slide 16–17 PDF',
+    note: 'Chứng minh đạt Rubric 4.1: 25 bảng (vượt mức ≥11 bảng), bật PRAGMA foreign_keys = ON, bảng con composition dùng ON DELETE CASCADE, và bảng danh mục đơn thuần chỉ chiếm 1/25 = 4% (tránh bloat CRUD).',
+    body: `
+      <table>
+        <thead><tr><th>Phân hệ</th><th>Bảng 3NF (25 Bảng)</th><th>PK &amp; FK Nối Liên phân hệ</th><th>Ràng buộc Toàn vẹn (<code>CHECK</code> / <code>CASCADE</code>)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Hệ thống</b> (2)</td><td><code>users</code>, <code>audit_logs</code></td><td><code>users.id</code> · <code>FK(tenant_id)→tenants</code></td><td><code>UNIQUE(username)</code>, mật khẩu lưu <code>password_hash + salt</code></td></tr>
+          <tr><td><b>TV1 Mặt bằng</b> (7)</td><td><code>spaces</code>, <code>map_units</code>, <code>tenants</code>, <code>leases</code>, <code>lease_items</code>, <code>lease_requests</code>, <code>renewal_requests</code></td><td><code>lease_items(lease_id, space_id)</code>; <code>FK(lease_id)→leases</code>; <code>FK(space_id)→spaces</code></td><td><code>floor 1..5</code>, <code>zone A/B/C</code>, <code>area &gt; 0</code>, <code>start &le; end</code>, <code>ON DELETE CASCADE</code></td></tr>
+          <tr><td><b>TV2 Tài chính</b> (8)</td><td><code>service_rates</code>, <code>payment_methods</code>, <code>meter_readings</code>, <code>invoices</code>, <code>invoice_lines</code>, <code>receipts</code>, <code>receipt_allocations</code>, <code>payment_claims</code></td><td><b>Nối TV1↔TV2:</b> <code>meter_readings</code> &amp; <code>invoices</code> mang <code>FK(lease_id, space_id, tenant_id)</code>; <code>receipt_allocations(receipt_id, invoice_id)</code></td><td><code>e1 &ge; e0</code>, <code>w1 &ge; w0</code>, <code>due &ge; issued</code>, <code>amount &gt; 0</code>; <code>CASCADE</code> dòng con hóa đơn/phiếu thu</td></tr>
+          <tr><td><b>Vận hành</b> (8)</td><td><code>maintenance_tickets</code>, <code>ticket_history</code>, <code>promotions</code>, <code>mall_events</code>, <code>event_registrations</code>, <code>visitor_feedback</code>, <code>mall_notices</code>, <code>inbox_notifications</code></td><td><code>ticket_history(FK ticket_id CASCADE)</code>; <code>event_registrations(FK event_id)</code></td><td><code>rating 1..5</code>, <code>UNIQUE(event_id, email)</code>; bảng danh mục đơn chỉ chiếm <b>4%</b> (1/25)</td></tr>
+        </tbody>
+      </table>
+      <div class="card-box green" style="padding:8px 12px;">
+        <p style="margin:0;font-size:12.5px;"><b>Trả lời câu hỏi Δ (Xóa cha ở TV1?):</b> Không cho xóa cứng <code>Space</code> hoặc <code>Tenant</code> khi đã có <code>Lease</code>/<code>Invoice</code> nhờ khóa ngoại chặt <code>PRAGMA foreign_keys = ON</code>; chỉ đổi trạng thái ngừng khai thác (<code>off</code> / <code>inactive</code>).</p>
+      </div>`
+  },
+
+  // 17. III.2 THIẾT KẾ GIAO DIỆN MASTER-DETAIL & 3 CỔNG (PDF Page 18–20)
+  {
+    name: '17. III.2. Giao diện Master–Detail & 3 Cổng',
+    title: 'Thiết kế giao diện: Form Master – Detail & 3 Cổng Liên thông',
+    pill: 'Chuẩn Slide 18–20 PDF',
+    note: 'Nêu rõ sự đồng bộ UI/UX 3 cổng trên 1 vỏ shell duy nhất (font/màu/định dạng tiền #,##0 đ, ngày dd/MM/yyyy), đủ 4 nghiệp vụ Master-Detail và Validation 2 lớp UI + BLL.',
+    body: `
+      <div class="grid2" style="align-items:center;">
+        <svg viewBox="0 0 510 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+          <rect x="8" y="8" width="215" height="162" fill="#fff" stroke="#1d64b8" stroke-width="2"/>
+          <rect x="8" y="8" width="215" height="22" fill="#1d64b8"/><text x="16" y="23" fill="#fff" font-size="10.5" font-weight="700">Master: HĐ / Hóa đơn / Phiếu thu</text>
+          <rect x="16" y="38" width="199" height="20" fill="#f1f5f9" stroke="#94a3b8"/><text x="22" y="52" font-size="9.5">Filter đa điều kiện: Mã, Khách, Kỳ, Trạng thái</text>
+          <rect x="16" y="66" width="199" height="68" fill="#fff" stroke="#64748b"/><path d="M16 83h199M16 100h199M16 117h199M80 66v68M148 66v68" stroke="#cbd5e1"/>
+          <text x="48" y="78" font-size="9" text-anchor="middle" font-weight="700">Mã</text><text x="114" y="78" font-size="9" text-anchor="middle" font-weight="700">Khách</text><text x="182" y="78" font-size="9" text-anchor="middle" font-weight="700">Tổng (đ)</text>
+          <rect x="16" y="142" width="52" height="20" rx="3" fill="#e2e8f0" stroke="#64748b"/><text x="42" y="155" font-size="9" text-anchor="middle">Đóng</text>
+          <rect x="98" y="142" width="56" height="20" rx="3" fill="#1d6a5f"/><text x="126" y="155" font-size="9" text-anchor="middle" fill="#fff">+ Tạo mới</text>
+          <rect x="160" y="142" width="55" height="20" rx="3" fill="#285899"/><text x="187" y="155" font-size="9" text-anchor="middle" fill="#fff">Chi tiết</text>
+
+          <rect x="275" y="8" width="225" height="162" fill="#fff" stroke="#1d64b8" stroke-width="2"/>
+          <rect x="275" y="8" width="225" height="22" fill="#1d64b8"/><text x="283" y="23" fill="#fff" font-size="10.5" font-weight="700">Detail: Nạp chi tiết &amp; Tính tổng động</text>
+          <text x="286" y="47" font-size="9.5">Chọn Khách / Nhiều gian / Hóa đơn nợ</text>
+          <rect x="286" y="55" width="202" height="68" fill="#f8fafc" stroke="#94a3b8"/>
+          <text x="294" y="72" font-size="9.5">• A101 | 100m² | 10.000.000 đ</text>
+          <text x="294" y="90" font-size="9.5">• Điện (2 bậc) + Nước + Phí chung</text>
+          <text x="294" y="110" font-size="9.5" font-weight="700" fill="#1d6a5f">Tổng động + VAT 10% / Cọc 3 tháng</text>
+          <rect x="348" y="142" width="68" height="20" rx="3" fill="#1d6a5f"/><text x="382" y="155" font-size="9" text-anchor="middle" fill="#fff">Thực hiện</text>
+          <rect x="422" y="142" width="66" height="20" rx="3" fill="#e2e8f0" stroke="#64748b"/><text x="455" y="155" font-size="9" text-anchor="middle">Hủy bỏ</text>
+
+          <path d="M223 152h50" stroke="#dc2626" stroke-width="2" marker-end="url(#arrRed)"/>
+          <rect x="115" y="196" width="270" height="42" rx="8" fill="#fff" stroke="#111" stroke-width="1.8"/>
+          <text x="250" y="214" text-anchor="middle" font-size="10.5" font-weight="700">Toast / Error Box (Validation 2 Lớp)</text>
+          <text x="250" y="229" text-anchor="middle" font-size="9.5" fill="#b91c1c">Kiểm ở UI Form &amp; Chặn cứng ở BLL/Domain</text>
+          <path d="M382 162v34M126 162v34" stroke="#285899" stroke-width="1.5" stroke-dasharray="4 2"/>
+        </svg>
+        <div>
+          <ul class="bullets">
+            <li><b>4+ Nghiệp vụ Master–Detail:</b>
+              <ul class="sub-bullets">
+                <li><b>Hợp đồng:</b> Chọn nhiều gian → tự tính tiền thuê/tháng &amp; cọc 3 tháng.</li>
+                <li><b>Hóa đơn:</b> Chi tiết dòng thuê theo ngày, điện 2 bậc, nước, phí chung, VAT.</li>
+                <li><b>Phiếu thu:</b> Chọn khách → nạp danh sách hóa đơn nợ &amp; phân bổ nhiều hóa đơn.</li>
+                <li><b>Bảo trì:</b> Phiếu gốc gắn timeline lịch sử 7 bước theo thời gian thực.</li>
+              </ul>
+            </li>
+            <li><b>3 Cổng liên thông:</b> <b>Public</b> (Sơ đồ 5T, ĐK thuê, Sự kiện) · <b>Tenant</b> (Công nợ, Báo CK, Bảo trì) · <b>Admin</b> (9 vai trò RBAC).</li>
+            <li><b>Chuẩn Controls:</b> Label, Textbox, Select, Grid (số căn phải, tiền <code>#,##0 đ</code>, ngày <code>dd/MM/yyyy</code>), SVG 5 tầng.</li>
+          </ul>
+        </div>
+      </div>`
+  },
+
+  // 18. IV. CÀI ĐẶT - KIẾN TRÚC HỆ THỐNG (PDF Page 21 & 22)
+  {
+    name: '18. IV. Kiến trúc Hệ thống 4 Tầng (DIP)',
+    title: 'IV. Cài đặt – Kiến trúc hệ thống 4 tầng chuẩn DIP',
+    pill: 'Chuẩn Slide 22 PDF',
+    note: 'Soi import thực tế để chứng minh kiến trúc: Domain nằm giữa không phụ thuộc vào SQL hay FastAPI; Presentation giữ Composition Root tiêm phụ thuộc cho Application Services.',
+    body: `
+      <div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:center;flex:1;">
+        <div class="card-box green" style="border-radius:18px;padding:13px;height:100%;">
+          <h3 style="text-align:center;font-size:15.5px;">Lõi Domain &amp; 4 GoF</h3>
+          <ul style="font-size:12.5px;padding-left:16px;margin:8px 0 0;line-height:1.45;">
+            <li><b>26 Entities/Value Obj</b> bảo toàn bất biến (<code>tuple</code>, guard trong <code>__init__</code>)</li>
+            <li>Cây ngoại lệ <code>BaduException</code></li>
+            <li><code>IPricingStrategy</code> (Strategy)</li>
+            <li><code>ILeaseState</code> (State Guard)</li>
+            <li><code>DomainEventBus</code> (Observer)</li>
+            <li><code>ReportExporterFactory</code></li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:100%;background:linear-gradient(180deg,#2b6cb0,#12355b);color:#fff;padding:10px;border-radius:14px;text-align:center;font-weight:700;font-size:13px;">Web UI V9.5 (3 Cổng + SVG 5 Tầng)</div>
+          <div style="font-size:18px;color:#64748b;">▲ ▼</div>
+          <div style="width:93%;background:linear-gradient(180deg,#8c7350,#5e492c);color:#fff;padding:9px;border-radius:10px;text-align:center;font-weight:700;font-size:12.5px;">1. Presentation (FastAPI + composition_root.py)</div>
+          <div style="width:93%;background:linear-gradient(180deg,#8c7350,#5e492c);color:#fff;padding:9px;border-radius:10px;text-align:center;font-weight:700;font-size:12.5px;">2. Application (Leasing / Billing / Report Service)</div>
+          <div style="width:93%;background:linear-gradient(180deg,#8c7350,#5e492c);color:#fff;padding:9px;border-radius:10px;text-align:center;font-weight:700;font-size:12.5px;">3. Domain (0 SQL/Web) ← 4. Infrastructure DAL</div>
+          <div style="font-size:18px;color:#64748b;">▲ ▼</div>
+          <div style="width:100%;background:linear-gradient(180deg,#2c7a7b,#17494d);color:#fff;padding:10px;border-radius:14px;text-align:center;font-weight:700;font-size:13px;">CSDL SQLite 3NF (25 Bảng · 2.094 Dòng Seed)</div>
+        </div>
+        <div class="card-box" style="border-radius:18px;padding:13px;height:100%;">
+          <h3 style="text-align:center;font-size:15.5px;">BLL, Bảo mật &amp; DAL</h3>
+          <ul style="font-size:12.5px;padding-left:16px;margin:8px 0 0;line-height:1.45;">
+            <li><code>LeasingService</code> [TV1] &amp; <code>BillingService</code> [TV2] giao tiếp qua Interface/Event</li>
+            <li><code>AuthGuard</code> chặn quyền tại Service</li>
+            <li>Mật khẩu <code>PBKDF2-SHA256</code> + salt</li>
+            <li>100% SQL Parameterized (<code>?</code>)</li>
+            <li><code>SqliteUnitOfWork</code> ACID Rollback</li>
+            <li>Xuất <code>.xlsx</code>, <code>.pdf</code> Unicode &amp; <code>.csv</code></li>
+          </ul>
+        </div>
+      </div>`
+  },
+
+  // 19. IV.1 SOLUTION & NAMING CONVENTION (PDF Page 23–25)
+  {
+    name: '19. IV.1. Coding, Solution & Naming',
+    title: 'Coding, Solution & Naming Convention',
+    pill: 'Chuẩn Slide 23–25 PDF',
+    note: 'Khớp chuẩn Solution/Form của GV. Trần Ngọc Thăng (frm000..003, thư mục database/, config/ cấu hình ngoài không hard-code đường dẫn) và PEP 8 trong Python.',
+    body: `
+      <div class="grid2">
+        <div class="card-box">
+          <h3>Cấu trúc Solution &amp; Ánh xạ Form</h3>
+          <ul class="bullets" style="margin-top:4px;">
+            <li><b>Solution Name:</b> <code>BaDuMallV9.5</code> (chạy Clean-Room &le; 3 phút)</li>
+            <li><b>Solution Folders:</b>
+              <ul class="sub-bullets">
+                <li><code>config/</code> — <code>appsettings.json</code>, <code>appsettings.sample.json</code></li>
+                <li><code>database/</code> — <code>schema.sql</code> (25 bảng), <code>seed.sql</code> (2.094 inserts)</li>
+                <li><code>src/badu_mall/</code> — <code>domain/</code>, <code>application/</code>, <code>infrastructure/</code>, <code>presentation/</code></li>
+                <li><code>frontend/</code> — <code>index.html</code>, <code>api_client.js</code></li>
+                <li><code>tests/</code>, <code>docs/</code>, <code>slides/</code>, <code>run.py</code>, <code>run_tests.py</code></li>
+              </ul>
+            </li>
+            <li><b>Ánh xạ Form chuẩn:</b> <code>frm000_dang_nhap</code> · <code>frm001_dm_gian_hang</code> · <code>frm001_dm_khach_thue</code> · <code>frm002_nv_hop_dong</code> · <code>frm002_nv_hoa_don</code> · <code>frm003_bc_thong_ke</code>.</li>
+          </ul>
+        </div>
+        <div class="card-box green">
+          <h3>Naming Convention Thống nhất TV1 ↔ TV2</h3>
+          <table>
+            <thead><tr><th>Thành phần</th><th>Quy ước đặt tên</th><th>Ví dụ thực tế trong code</th></tr></thead>
+            <tbody>
+              <tr><td><b>Interface / ABC</b></td><td><code>I</code> + PascalCase</td><td><code>IPricingStrategy</code>, <code>ILeaseRepository</code>, <code>IUnitOfWork</code></td></tr>
+              <tr><td><b>Concrete Pattern</b></td><td>Tên cụ thể + Pattern</td><td><code>EarlyBirdPricingStrategy</code>, <code>AuditLogObserver</code></td></tr>
+              <tr><td><b>Service / Repo</b></td><td><code>*Service</code> / <code>Sqlite*Repository</code></td><td><code>LeasingService</code>, <code>SqliteBillingRepository</code></td></tr>
+              <tr><td><b>Private Field</b></td><td>Tiền tố <code>_</code> + <code>@property</code></td><td><code>self._items</code> → trả <code>tuple</code></td></tr>
+              <tr><td><b>Exception</b></td><td>Cây <code>BaduException</code></td><td><code>ValidationException</code>, <code>ConflictException</code></td></tr>
+              <tr><td><b>Bảng &amp; Cột SQL</b></td><td><code>snake_case</code></td><td><code>lease_items</code>, <code>receipt_allocations</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`
+  },
+
+  // 20. IV.2 SƠ ĐỒ LỚP UML (6 QUAN HỆ), BẤT BIẾN & LSP
+  {
+    name: '20. IV.2. Sơ đồ Lớp UML (6 Quan hệ) & LSP',
+    title: 'Thiết kế OOP: Sơ đồ Lớp UML (6 Quan hệ), Bất biến & LSP',
+    pill: 'Rubric 4.1 & 4.4',
+    note: 'Đáp ứng Rubric 4.1 và 4.4: Chỉ rõ 6 quan hệ UML tương ứng chính xác với từng dòng khai báo/Constructor/Composition trong Python, không trả list mutable ra ngoài.',
+    body: `
+      <div class="grid2" style="align-items:center;">
+        <svg viewBox="0 0 490 278" style="width:100%;border:1px solid #cbd9e6;border-radius:8px;background:#fcfdff;">
+          <rect x="14" y="10" width="175" height="52" fill="#e6f4ef" stroke="#1d6a5f" stroke-width="1.6"/>
+          <text x="101" y="27" text-anchor="middle" font-size="10" font-style="italic">&lt;&lt;interface&gt;&gt;</text>
+          <text x="101" y="42" text-anchor="middle" font-size="11.5" font-weight="700">IPricingStrategy</text>
+          <text x="101" y="55" text-anchor="middle" font-size="9">+compute_monthly_rent()</text>
+
+          <rect x="14" y="92" width="175" height="36" fill="#fff" stroke="#1d6a5f"/>
+          <text x="101" y="114" text-anchor="middle" font-size="10">EarlyBird / LongTermStrategy</text>
+          <path d="M101 92V62" stroke="#1d6a5f" stroke-dasharray="4 2" stroke-width="1.5" marker-end="url(#arrTeal)"/>
+          <text x="107" y="81" font-size="9" fill="#1d6a5f">Realization</text>
+
+          <rect x="250" y="10" width="225" height="46" fill="#eef4fb" stroke="#154273" stroke-width="1.6"/>
+          <text x="362" y="27" text-anchor="middle" font-size="10" font-style="italic">&lt;&lt;abstract&gt;&gt; CommercialSubmission</text>
+          <text x="362" y="44" text-anchor="middle" font-size="9.5">+can_withdraw()* &nbsp; +withdraw()</text>
+          <rect x="250" y="84" width="225" height="34" fill="#fff" stroke="#154273"/>
+          <text x="362" y="105" text-anchor="middle" font-size="10">LeaseRequest | RenewalRequest</text>
+          <path d="M362 84V56" stroke="#154273" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+          <text x="368" y="74" font-size="9" fill="#154273">Generalization (LSP)</text>
+
+          <rect x="14" y="158" width="110" height="42" fill="#eef4fb" stroke="#154273"/><text x="69" y="183" text-anchor="middle" font-size="11" font-weight="700">Tenant</text>
+          <rect x="172" y="158" width="135" height="42" fill="#e6f4ef" stroke="#1d6a5f" stroke-width="1.6"/><text x="239" y="177" text-anchor="middle" font-size="11" font-weight="700">Lease</text><text x="239" y="191" text-anchor="middle" font-size="9">items() → tuple</text>
+          <rect x="355" y="158" width="120" height="42" fill="#fff3e2" stroke="#c46b25"/><text x="415" y="183" text-anchor="middle" font-size="11" font-weight="700">LeaseItem</text>
+          <path d="M124 179h48M307 179h48" stroke="#154273" stroke-width="1.6"/>
+          <text x="128" y="171" font-size="9">o-- Aggreg.</text><text x="311" y="171" font-size="9">*-- Compos.</text>
+
+          <rect x="14" y="226" width="175" height="40" fill="#fff3e2" stroke="#c46b25" stroke-width="1.6"/><text x="101" y="250" text-anchor="middle" font-size="11" font-weight="700">LeasingService [BLL]</text>
+          <rect x="250" y="226" width="110" height="40" fill="#eef4fb" stroke="#154273"/><text x="305" y="250" text-anchor="middle" font-size="10.5" font-weight="700">Space</text>
+          <path d="M101 226V128" stroke="#c46b25" stroke-dasharray="3 3" stroke-width="1.4" marker-end="url(#arrBlue)"/>
+          <path d="M415 200v46H360" stroke="#154273" stroke-width="1.4" fill="none" marker-end="url(#arrBlue)"/>
+          <text x="107" y="218" font-size="9">Dependency (..&gt;)</text><text x="366" y="258" font-size="9">Association</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="card-box">
+            <h3>Đủ 6 Quan hệ UML 1–1 Code (20+ Lớp)</h3>
+            <ul class="sub-bullets">
+              <li><b>Generalization:</b> <code>CommercialSubmission &lt;|-- LeaseRequest / RenewalRequest</code>; cây <code>BaduException</code>.</li>
+              <li><b>Realization:</b> <code>IPricingStrategy</code>, <code>ILeaseState</code>, <code>IReportExporter</code>, <code>I*Repository</code>.</li>
+              <li><b>Composition (<code>*--</code>):</b> <code>Lease *-- LeaseItem</code>, <code>Invoice *-- InvoiceLine</code>, <code>Receipt *-- ReceiptAllocation</code>.</li>
+              <li><b>Aggregation (<code>o--</code>) &amp; Association:</b> <code>Tenant o-- Lease</code>, <code>DomainEventBus o-- Observer</code>; <code>LeaseItem → Space</code>.</li>
+              <li><b>Dependency (<code>..&gt;</code>):</b> <code>LeasingService ..&gt; IPricingStrategy</code>.</li>
+            </ul>
+          </div>
+          <div class="card-box green">
+            <h3>Đóng gói Bất biến &amp; Đa hình LSP</h3>
+            <p style="margin:0;font-size:12.5px;"><code>Lease.items</code> lưu danh sách private <code>_items</code> và trả bản sao <code>tuple</code> nên bên ngoài không thể <code>append()</code> phá bất biến; <code>can_withdraw()</code> chạy đa hình thuần trên lớp con (0 dùng <code>isinstance</code>).</p>
+          </div>
+        </div>
+      </div>`
+  },
+
+  // 21. IV.3 HÀNH VI ĐỘNG: STATE MACHINE & SEQUENCE XUYÊN PHÂN HỆ
+  {
+    name: '21. IV.3. State Machine & Sequence TV1↔TV2',
+    title: 'Sơ đồ Hành vi Động: State Guard & Sequence Xuyên phân hệ',
+    pill: 'Rubric 4.2 · Debug Call Stack',
+    note: 'Sẵn sàng đặt Breakpoint tại buổi chấm: Sequence mô tả đúng Call Stack khi Giám đốc gọi settle_and_close_lease hoặc Kế toán gọi create_receipt qua SqliteUnitOfWork.',
+    body: `
+      <div class="grid2">
+        <div class="card-box">
+          <h3>State Machine: Vòng đời Hợp đồng (<code>ILeaseState</code>)</h3>
+          <svg viewBox="0 0 460 198" style="width:100%;">
+            <rect x="8" y="16" width="70" height="30" rx="10" fill="#eef4fb" stroke="#154273"/><text x="43" y="35" text-anchor="middle" font-size="10.5" font-weight="700">Draft</text>
+            <rect x="132" y="16" width="95" height="30" rx="10" fill="#fff3e2" stroke="#c46b25"/><text x="179" y="35" text-anchor="middle" font-size="10" font-weight="700">PendingApproval</text>
+            <rect x="282" y="16" width="76" height="30" rx="10" fill="#e6f4ef" stroke="#1d6a5f"/><text x="320" y="35" text-anchor="middle" font-size="10.5" font-weight="700">Approved</text>
+            <rect x="282" y="78" width="76" height="30" rx="10" fill="#e6f4ef" stroke="#1d6a5f"/><text x="320" y="97" text-anchor="middle" font-size="10.5" font-weight="700">Signed</text>
+            <rect x="142" y="78" width="80" height="30" rx="10" fill="#d1fae5" stroke="#047857" stroke-width="1.8"/><text x="182" y="97" text-anchor="middle" font-size="10.5" font-weight="700">Active</text>
+            <rect x="142" y="142" width="80" height="30" rx="10" fill="#fef3c7" stroke="#b45309"/><text x="182" y="161" text-anchor="middle" font-size="10.5" font-weight="700">Closing</text>
+            <rect x="282" y="142" width="76" height="30" rx="10" fill="#e2e8f0" stroke="#475569"/><text x="320" y="161" text-anchor="middle" font-size="10.5" font-weight="700">Closed</text>
+            <rect x="8" y="142" width="74" height="30" rx="10" fill="#fee2e2" stroke="#b91c1c"/><text x="45" y="161" text-anchor="middle" font-size="10.5" font-weight="700">Cancelled</text>
+
+            <path d="M78 31h54" stroke="#1d64b8" marker-end="url(#arrBlue)" fill="none"/><text x="105" y="25" font-size="8.5" text-anchor="middle">&gt;500M</text>
+            <path d="M227 31h55" stroke="#1d64b8" marker-end="url(#arrBlue)" fill="none"/><text x="255" y="25" font-size="8.5" text-anchor="middle">manager</text>
+            <path d="M320 46v32" stroke="#1d64b8" marker-end="url(#arrBlue)" fill="none"/>
+            <path d="M282 93h-60" stroke="#1d6a5f" stroke-width="1.6" marker-end="url(#arrTeal)" fill="none"/><text x="252" y="87" font-size="8.5" text-anchor="middle">cọc&ge;3t</text>
+            <path d="M182 108v34" stroke="#1d64b8" marker-end="url(#arrBlue)" fill="none"/><text x="208" y="128" font-size="8.5">CLOSE</text>
+            <path d="M222 157h60" stroke="#1d64b8" marker-end="url(#arrBlue)" fill="none"/><text x="252" y="151" font-size="8.5" text-anchor="middle">nợ=0</text>
+            <path d="M43 46v96" stroke="#b91c1c" stroke-dasharray="3 2" marker-end="url(#arrRed)" fill="none"/>
+          </svg>
+          <p style="margin:4px 0 0;font-size:12px;">Thử chuyển trạng thái cấm (VD: chưa đủ cọc đòi <code>OPEN</code>, hay <code>bill</code> tự duyệt HĐ &gt;500M) bị <code>StateTransitionException</code> / <code>UnauthorizedRoleException</code> chặn đứng.</p>
+        </div>
+        <div class="card-box green">
+          <h3>Sequence: Quyết toán TV1 ↔ TV2 &amp; ACID Rollback</h3>
+          <ol style="font-size:12.2px;padding-left:18px;margin:4px 0;line-height:1.45;">
+            <li><code>api_app</code> nhận request → chuyển sang <code>LeasingService.settle_and_close_lease()</code> [TV1].</li>
+            <li><code>AuthGuard</code> kiểm tra vai trò (<code>admin</code> / <code>manager</code>).</li>
+            <li>Mở giao dịch <code>SqliteUnitOfWork</code> (<code>BEGIN IMMEDIATE</code>).</li>
+            <li>Gọi qua Interface <code>IBillingRepository</code> &amp; <code>IMeterRepository</code> [TV2]: kiểm tra đủ hóa đơn từng tháng, đủ chỉ số <code>CLOSE</code>, tổng công nợ <code>= 0</code>, không còn <code>PaymentClaim</code> chờ duyệt.</li>
+            <li><b>Alt Lỗi / Thiếu điều kiện:</b> Bắn <code>ConflictException</code> → <code>__exit__()</code> thực thi <code>ROLLBACK</code>, DB nguyên vẹn.</li>
+            <li><b>Đủ điều kiện:</b> Trả cọc (<code>refund = deposit</code>), đóng hợp đồng (<code>Closed</code>), khóa toàn bộ hóa đơn kỳ thuê → <code>COMMIT</code> + bắn Event <code>DomainEventBus</code>.</li>
+          </ol>
+        </div>
+      </div>`
+  },
+
+  // 22. IV.4 4 MẪU GOF, LIVE OCP & PHẢN BIỆN ĐÁNH ĐỔI (W)
+  {
+    name: '22. IV.4. 4 GoF Patterns, Live OCP & W',
+    title: '4 Mẫu GoF Patterns, Điểm mở rộng Live OCP & Đánh đổi (W)',
+    pill: 'Rubric 4.5 & 4.6',
+    note: 'Nêu chính xác nhóm GoF (3 Behavioral + 1 Creational), role từng lớp, kịch bản Live OCP (viết 1 lớp mới + register ở composition_root.py, 0 sửa Service/Context cũ) và nhược điểm thực tế của mẫu.',
+    body: `
+      <table>
+        <thead><tr><th>Nhóm</th><th>Mẫu GoF</th><th>Role trong Code (Tên lớp thật)</th><th>Vấn đề giải quyết</th><th>Điểm mở rộng Live OCP (0 sửa lớp cũ)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Behavioral</b></td><td><b>Strategy</b></td><td><code>IPricingStrategy</code> · <code>Standard/EarlyBird/LongTerm</code> · <code>TieredElectricRateStrategy</code></td><td>Loại bỏ chuỗi <code>if/elif</code> tính giá thuê &amp; điện bậc thang khỏi <code>LeasingService</code>/<code>BillingService</code></td><td>Thêm <code>VipPricingStrategy(IPricingStrategy)</code> + gọi <code>registry.register()</code> tại <code>composition_root.py</code></td></tr>
+          <tr><td><b>Behavioral</b></td><td><b>State</b></td><td><code>ILeaseState</code> · <code>DraftState..CancelledState</code> · Context: <code>Lease</code></td><td>Tách luật chuyển trạng thái &amp; ngưỡng duyệt &gt;500M thành từng lớp trạng thái</td><td>Thêm state mới hoặc mở rộng luật chuyển tại <code>lease_state.py</code> không ảnh hưởng trạng thái khác</td></tr>
+          <tr><td><b>Behavioral</b></td><td><b>Observer</b></td><td><code>INotificationSubject</code> (<code>DomainEventBus</code>) · <code>AuditLogObserver</code></td><td>Cầu nối sự kiện TV1 ↔ TV2 tự ghi <code>audit_logs</code> / thông báo mà không tạo Circular Dependency</td><td>Gắn <code>EmailObserver(INotificationObserver)</code> qua <code>event_bus.attach(...)</code></td></tr>
+          <tr><td><b>Creational</b></td><td><b>Factory Method</b></td><td><code>ReportExporterFactory</code> · Product: <code>Excel/Pdf/CsvReportExporter</code></td><td>Tách khỏi phụ thuộc cứng <code>openpyxl</code>/<code>reportlab</code> trong <code>ReportService</code></td><td>Thêm <code>HtmlReportExporter(IReportExporter)</code> + <code>factory.register("html", ...)</code></td></tr>
+        </tbody>
+      </table>
+      <div class="card-box tan" style="padding:8px 12px;">
+        <p style="margin:0;font-size:12.5px;"><b>Phản biện Đánh đổi (W — Why not SQL thẳng trong Form?):</b> (1) SQL thẳng trong Form khiến không thể Unit Test cô lập bằng Mock (26 tests 0 DB) và nhân bản rule khi đổi giao diện; (2) Chi phí của kiến trúc 4 tầng + Observer là tăng số lượng file/Interface, tăng độ dài Call Stack khi debug và phải chú ý <code>detach()</code> Observer khi vòng đời đối tượng kết thúc để tránh giữ tham chiếu thừa.</p>
+      </div>`
+  },
+
+  // 23. V. KIỂM THỬ & ĐỐI CHỨNG TÍNH TAY (PDF Page 26)
+  {
+    name: '23. V. Kiểm thử & Đối chứng Tính tay',
+    title: 'V. Kiểm thử & Kết quả Kiểm chứng Tự động (40/40 PASS)',
+    pill: 'Chuẩn Slide 26 PDF',
+    note: 'Chứng minh test thật không phải test hình thức: có Fault-Injection tắt commit / ném RuntimeError kiểm tra Rollback sạch SQLite, có đối chứng từng đồng với bảng tính tay.',
+    body: `
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
+        <div style="background:#e2e8f0;border:1.5px solid #475569;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;text-align:center;">Project Setup<br><small>Schema 25B · Seed 2.094</small></div>
+        <div style="font-size:20px;color:#285899;">➔</div>
+        <div style="background:#eef5fc;border:2px solid #285899;padding:8px 14px;border-radius:18px;font-weight:700;font-size:12px;text-align:center;">🔄 Unit Tests (0 DB)<br><small>26/26 PASS (Fake/Mock)</small></div>
+        <div style="font-size:20px;color:#285899;">➔</div>
+        <div style="background:#e6f4ef;border:2px solid #1d6a5f;padding:8px 14px;border-radius:18px;font-weight:700;font-size:12px;text-align:center;">🔄 SQLite Integration<br><small>10/10 PASS (2 Rollback)</small></div>
+        <div style="font-size:20px;color:#285899;">➔</div>
+        <div style="background:#fff3e2;border:2px solid #c46b25;padding:8px 14px;border-radius:18px;font-weight:700;font-size:12px;text-align:center;">🔄 AST Audit + API<br><small>7/7 PASS · Tổng 43/43</small></div>
+      </div>
+      <div class="grid2">
+        <table>
+          <thead><tr><th>Tệp kiểm thử</th><th>Số ca</th><th>Trọng tâm kiểm chứng</th></tr></thead>
+          <tbody>
+            <tr><td><code>test_unit_domain_and_patterns.py</code></td><td><b>15</b></td><td>EP/BVA, bất biến <code>tuple</code>, biên 12t/36t, Live OCP, State Guard, Observer, Factory, LSP</td></tr>
+            <tr><td><code>test_unit_services_mock.py</code></td><td><b>11</b></td><td>Fake/Stub cô lập TV1↔TV2 (khởi tạo, đảo phiếu thu, DI Factory), <code>HD001</code>, bảo trì 7 bước, PBKDF2</td></tr>
+            <tr><td><code>test_integration_sqlite.py</code></td><td><b>10</b></td><td>E2E Draft→Closed, <b>2 ca Rollback (TV2 &amp; TV1↔TV2)</b>, <code>BC1..BC5</code>, 2 ca RBAC, XLSX/PDF, <code>seed.sql</code></td></tr>
+            <tr><td><code>test_architecture_audit</code> + <code>api</code></td><td><b>7</b></td><td>AST 0 <code>sqlite3</code>/<code>fastapi</code>; API Reload Persist, Validation 400 &amp; 15 Exports</td></tr>
+          </tbody>
+        </table>
+        <div class="card-box green">
+          <h3>Đáp án Tính tay Đối chứng (Khớp 100%)</h3>
+          <ul class="sub-bullets">
+            <li><b>Hóa đơn <code>HD001</code> (100 m², 150 kWh, 5 m³):</b><br>Thuê <code>10.000.000</code> + Điện <code>100×2.000 + 50×2.500 = 325.000</code> + Nước <code>100.000</code> + Phí chung <code>1.000.000</code> = <code>11.425.000</code> + VAT 10% = <b><code>12.567.500 đ</code></b>.</li>
+            <li><b>Khách <code>KHIST7</code> trên <code>BC5</code>:</b> Loại bỏ <code>INVH700</code> (<code>Cancelled</code>); <code>INVH701</code> phát hành T09 thu T10 (<code>6.094.000 đ</code>); <code>INVH702</code> phát hành T10 thu T11 (<code>6.138.000 đ</code>) → Khớp chính xác theo tháng thu/phát hành.</li>
+          </ul>
+        </div>
+      </div>`
+  },
+
+  // 24. PHÂN CÔNG THỰC HIỆN & KỊCH BẢN DEMO (PDF Page 27)
+  {
+    name: '24. Phân công Thực hiện & Kịch bản Demo',
+    title: 'Phân công thực hiện',
+    pill: 'Chuẩn Slide 27 PDF',
+    note: 'Thể hiện rõ phân công dọc TV1 ↔ TV2 song song qua từng tuần (T1–T5) và quy trình Demo 3 phút trực tiếp không crash trên máy chấm.',
+    body: `
+      <table class="matrix-table" style="font-size:13px;">
+        <thead>
+          <tr><th>Giai đoạn / Hạng mục</th><th>T1</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>Phân công Dọc (Thành viên 1 ↔ Thành viên 2)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Khảo sát (Nỗi đau, 4W+1H, BM/BC)</td><td class="x">X</td><td>O</td><td>O</td><td>O</td><td>O</td><td style="text-align:left;font-weight:400;">Cả 2 cùng khảo sát 3 cổng, 5 điểm nghẽn &amp; biểu mẫu TTTM</td></tr>
+          <tr><td>Phân tích (BFD, ERD, DFD, UC)</td><td class="x">X</td><td class="x">X</td><td>O</td><td>O</td><td>O</td><td style="text-align:left;font-weight:400;">TV1: F1.3 Mặt bằng/HĐ · TV2: F1.4 Phí/HĐơn/BC</td></tr>
+          <tr><td>Thiết kế CSDL 3NF &amp; UML/GoF</td><td>O</td><td class="x">X</td><td>O</td><td>O</td><td>O</td><td style="text-align:left;font-weight:400;">Thống nhất 1 Schema 25 bảng, Shared Domain &amp; 4 mẫu GoF</td></tr>
+          <tr><td>Thiết kế Giao diện (3 Cổng + SVG)</td><td>O</td><td class="x">X</td><td>O</td><td>O</td><td>O</td><td style="text-align:left;font-weight:400;">Đồng nhất Main Shell V9.5 + 4 Form Master–Detail</td></tr>
+          <tr><td>Cài đặt Phân hệ 1 (TV1 — GD1)</td><td>O</td><td>O</td><td class="x">X</td><td>O</td><td>O</td><td style="text-align:left;font-weight:400;">Sơ đồ 5T, Khách thuê, HĐ M–D, Bàn giao, Strategy &amp; State</td></tr>
+          <tr><td>Cài đặt Phân hệ 2 (TV2 — GD2)</td><td>O</td><td>O</td><td class="x">X</td><td class="x">X</td><td>O</td><td style="text-align:left;font-weight:400;">Chỉ số, Hóa đơn, Phiếu thu M–D, BC1–BC5, ExporterFactory</td></tr>
+          <tr><td>Kiểm thử, Đóng gói &amp; Slide</td><td>O</td><td>O</td><td>O</td><td>O</td><td class="x">X</td><td style="text-align:left;font-weight:400;">40 Tests (Mock chéo TV1↔TV2, 2 Rollback ACID), Tài liệu &amp; Slide</td></tr>
+        </tbody>
+      </table>
+      <div class="card-box green" style="padding:9px 12px;">
+        <p style="margin:0;font-size:12.5px;"><b>Kịch bản Demo &amp; Vấn đáp trực tiếp (~3–5 phút):</b> Chạy <code>python run_tests.py</code> (40/40 PASS) → chạy <code>python run.py</code> mở <code>http://127.0.0.1:8000</code> → Đăng nhập BQL &amp; Người thuê → Thử biên &amp; Master–Detail → Mở Báo cáo BC5 xuất <code>.xlsx</code>/<code>.pdf</code> (có Ngày xuất &amp; Tổng cộng) → Live OCP / Fault-Injection.</p>
+      </div>`
+  },
+
+  // 25. THANK YOU! (PDF Page 28)
+  {
+    name: '25. Thank You! (Kết thúc)',
+    cover: true,
+    note: 'Kết thúc phần trình bày, sẵn sàng Demo trực tiếp ứng dụng web, chạy pytest/unittest và giải đáp các câu hỏi A ↔ B / Δ / W từ Hội đồng.',
+    html: `
+      <div class="cover-canvas">
+        <svg style="position:absolute;left:36px;top:36px;width:150px;opacity:.45" viewBox="0 0 120 120">
+          <defs><radialGradient id="sg2"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="24" fill="url(#sg2)"/>
+          <circle cx="60" cy="18" r="6" fill="url(#sg2)"/><circle cx="95" cy="36" r="5" fill="url(#sg2)"/>
+          <circle cx="102" cy="70" r="6" fill="url(#sg2)"/><circle cx="78" cy="98" r="5" fill="url(#sg2)"/>
+          <circle cx="38" cy="96" r="6" fill="url(#sg2)"/><circle cx="18" cy="66" r="5" fill="url(#sg2)"/>
+        </svg>
+        <div class="bk-badge">
+          <div style="font-size:9.5px;font-weight:800;color:#d32f2f;margin-bottom:4px;">★ ĐẠI HỌC</div>
+          <svg width="46" height="42" viewBox="0 0 50 45"><circle cx="20" cy="28" r="11" fill="none" stroke="#d32f2f" stroke-width="4" stroke-dasharray="4 2"/><path d="M20 6L36 38M20 6L12 34" stroke="#d4a017" stroke-width="3" fill="none"/></svg>
+          <div class="bk-red">BÁCH KHOA</div>
+        </div>
+        <div style="font-size:clamp(52px,5.8vw,74px);font-weight:800;font-style:italic;color:#4f94c8;margin:18px 0 6px;text-shadow:2px 3px 0 #dbe7f3;">Thank You !</div>
+        <div style="font-size:17px;font-weight:700;color:#154273;margin-bottom:18px;">BaDu Mall V9.5 · Cảm ơn Thầy và Hội đồng đã lắng nghe!</div>
+        <div class="sami-ring">
+          <div style="font-size:15px;font-weight:700;"><i>f</i> &nbsp; @ &nbsp; <i>i</i> &nbsp; μ</div>
+          <div style="position:absolute;bottom:6px;font-size:8px;font-weight:700;letter-spacing:.4px;">SAMI · ĐHBKHN</div>
+        </div>
+      </div>`
+  }
+];
+
+function renderSlide(s, i) {
+  const pillHtml = s.pill ? `<span class="section-pill">${s.pill}</span>` : '';
+  const inner = s.cover ? s.html : `
+    <div class="canvas">
+      <div class="header-banner">
+        <h2>${s.title}</h2>
+        <div style="display:flex;align-items:center;gap:10px;">${pillHtml}${SUNBURST}</div>
+      </div>
+      <div class="content">${s.body}</div>
+      <div class="footer-bar"><span>BaDu Mall V9.5 · MI4090 (OOP)</span><span>${i + 1} / ${SLIDES.length}</span><span>SAMI - HUST</span></div>
+    </div>`;
+  return `
+    <section class="slide ${i === 0 ? 'active' : ''}">
+      <div class="frame-top"><div class="f-corner"></div><div class="f-tan"></div><div class="f-blue"></div><div class="f-end"></div></div>
+      <div class="frame-mid">
+        <div class="frame-left"><div class="fl-blue"></div><div class="fl-gray"></div><div class="fl-green"></div></div>
+        ${inner}
+        <div class="frame-right"><div class="fr-gray"></div><div class="fr-blue"></div><div class="fr-green"></div></div>
+      </div>
+      <div class="frame-bottom"><div class="fb-left"></div><div class="fb-gray"></div><div class="fb-blue"></div><div class="fb-tan"></div></div>
+    </section>`;
+}
+
+document.getElementById('stage').innerHTML = SLIDES.map(renderSlide).join('');
+document.getElementById('slideJump').innerHTML = SLIDES.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
+
+const slideEls = [...document.querySelectorAll('.slide')];
+const notesBox = document.getElementById('notesBox');
+let idx = 0;
+
+function updateNotes() {
+  const cur = SLIDES[idx];
+  notesBox.innerHTML = `<h4>Ghi chú thuyết trình — ${cur.name}</h4><div>${cur.note || 'Trình bày theo nội dung slide.'}</div>`;
+}
+function toggleNotes() {
+  notesBox.classList.toggle('open');
+}
+function show(n) {
+  idx = Math.max(0, Math.min(slideEls.length - 1, n));
+  slideEls.forEach((el, i) => el.classList.toggle('active', i === idx));
+  document.getElementById('counter').textContent = `${idx + 1} / ${slideEls.length}`;
+  document.getElementById('bar').style.width = `${((idx + 1) / slideEls.length) * 100}%`;
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === slideEls.length - 1;
+  document.getElementById('slideJump').value = String(idx);
+  updateNotes();
+}
+function go(d) { show(idx + d); }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggleNotes(); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slideEls.length - 1);
+});
+show(0);
+</script>
+</body>
+</html>
