@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ERD Chen Style — BaDu Mall V9.5</title>
+<style>
+  body { margin:0; font-family:'Segoe UI',Arial,sans-serif; background:#eef2f7; color:#1e293b; }
+  .bar { position:sticky; top:0; z-index:10; background:#142e39; color:#fff; padding:10px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .bar h1 { margin:0; font-size:15px; }
+  .acts { display:flex; gap:8px; }
+  .btn { background:#216c61; color:#fff; border:0; border-radius:7px; padding:8px 14px; font-weight:600; cursor:pointer; font-size:13px; }
+  .btn.alt { background:#2a5263; }
+  .canvas-wrap { padding:20px; overflow:auto; text-align:center; }
+  svg { max-width:100%; height:auto; background:#fff; border-radius:10px; box-shadow:0 8px 30px rgba(15,23,42,.12); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>BaDu Mall V9.5 — Sơ đồ Thực thể – Liên kết (Mô hình Chen + Chân chim)</h1>
+  <div class="acts">
+    <button class="btn alt" onclick="downloadSvg()">Tải SVG vector</button>
+    <button class="btn" onclick="downloadPng()">Tải ảnh PNG (HD)</button>
+  </div>
+</div>
+<div class="canvas-wrap"><svg id="erdSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2460 1580" width="2460" height="1580" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+<defs><filter id="sh" x="-8%" y="-8%" width="116%" height="116%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1e3a5f" flood-opacity="0.16"/></filter></defs>
+<text x="48" y="42" font-size="22" font-weight="700" fill="#18365c">SƠ ĐỒ THỰC THỂ – LIÊN KẾT (ERD MÔ HÌNH CHEN) · HỆ THỐNG BADU MALL V9.5</text>
+<text x="48" y="66" font-size="13.5" fill="#4b6484">12 Thực thể cốt lõi · 14 Mối liên kết · Phân biệt rõ Thuộc tính thực thể (Xanh), Khóa chính (Gạch chân nghiêng) &amp; Thuộc tính liên kết (Viền cam)</text>
+<line x1="360" y1="185" x2="175" y2="95" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="185" x2="360" y2="75" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="995" y2="75" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="1160" y2="62" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="1345" y2="78" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="1410" y2="155" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="465" x2="145" y2="390" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="465" x2="130" y2="460" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="465" x2="155" y2="530" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="990" y2="345" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="1160" y2="330" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="1340" y2="345" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="1385" y2="425" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="1810" y2="310" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="1985" y2="295" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="2170" y2="325" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="2210" y2="410" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="135" y2="695" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="110" y2="770" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="115" y2="845" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="145" y2="920" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="215" y2="990" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="965" y2="695" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="1135" y2="675" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="1300" y2="690" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="955" y2="915" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="1365" y2="915" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2215" y2="705" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2245" y2="780" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2240" y2="855" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2195" y2="930" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="1300" x2="135" y2="1185" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="1300" x2="115" y2="1265" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="1300" x2="135" y2="1345" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="985" y2="1435" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="1160" y2="1455" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="1335" y2="1435" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="995" y2="1185" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="1380" y2="1185" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2210" y2="1205" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2240" y2="1280" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2235" y2="1355" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2180" y2="1430" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="180" y1="1495" x2="420" y2="1510" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="185" x2="650" y2="95" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="185" x2="855" y2="95" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1560" y1="810" x2="1485" y2="715" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1560" y1="810" x2="1655" y2="715" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1055" x2="985" y2="1055" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="1300" x2="650" y2="1205" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="1300" x2="830" y2="1205" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1055" x2="2130" y2="1055" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="185" x2="760" y2="185" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="477.0" y1="177.0" x2="477.0" y2="193.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="477.0" y1="185.0" x2="460.0" y2="194.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="477.0" y1="185.0" x2="460.0" y2="176.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="760" y1="185" x2="1160" y2="185" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1060.5" y1="193.0" x2="1060.5" y2="177.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1060.5" y1="185.0" x2="1077.5" y2="176.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1060.5" y1="185.0" x2="1077.5" y2="194.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="360" y2="640" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="352.0" y1="774.0" x2="368.0" y2="774.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="352.0" y1="767.0" x2="368.0" y2="767.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="640" x2="360" y2="465" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="368.0" y1="505.0" x2="352.0" y2="505.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="505.0" x2="351.0" y2="488.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="505.0" x2="369.0" y2="488.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="755" y2="625" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="419.9" y1="773.1" x2="426.7" y2="787.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="426.3" y1="770.1" x2="433.1" y2="784.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="755" y1="625" x2="1160" y2="445" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1096.0" y1="482.2" x2="1089.5" y2="467.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1092.7" y1="474.9" x2="1104.6" y2="459.8" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1092.7" y1="474.9" x2="1111.9" y2="476.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="810" x2="1560" y2="625" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1892.6" y1="787.6" x2="1899.3" y2="773.1" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1886.3" y1="784.7" x2="1893.0" y2="770.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="625" x2="1160" y2="445" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1229.9" y1="467.7" x2="1223.3" y2="482.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1226.6" y1="475.0" x2="1207.4" y2="476.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1226.6" y1="475.0" x2="1214.8" y2="459.8" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="810" x2="1960" y2="615" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1952.0" y1="774.0" x2="1968.0" y2="774.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1952.0" y1="767.0" x2="1968.0" y2="767.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="615" x2="1960" y2="425" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1968.0" y1="465.0" x2="1952.0" y2="465.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="465.0" x2="1951.0" y2="448.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="465.0" x2="1969.0" y2="448.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="760" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="458.5" y1="802.0" x2="458.5" y2="818.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="465.5" y1="802.0" x2="465.5" y2="818.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="760" y1="810" x2="1160" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1055.5" y1="818.0" x2="1055.5" y2="802.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="810.0" x2="1072.5" y2="801.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="810.0" x2="1072.5" y2="819.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="810" x2="1560" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1264.5" y1="802.0" x2="1264.5" y2="818.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="810.0" x2="1247.5" y2="819.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="810.0" x2="1247.5" y2="801.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="810" x2="1960" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1855.5" y1="818.0" x2="1855.5" y2="802.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1855.5" y1="810.0" x2="1872.5" y2="801.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1855.5" y1="810.0" x2="1872.5" y2="819.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="360" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="368.0" y1="846.0" x2="352.0" y2="846.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="368.0" y1="853.0" x2="352.0" y2="853.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="1055" x2="360" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="352.0" y1="1258.0" x2="368.0" y2="1258.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="1258.0" x2="369.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="1258.0" x2="351.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="810" x2="1160" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1168.0" y1="846.0" x2="1152.0" y2="846.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1168.0" y1="853.0" x2="1152.0" y2="853.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="1055" x2="1160" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1152.0" y1="1258.0" x2="1168.0" y2="1258.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160.0" y1="1258.0" x2="1169.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160.0" y1="1258.0" x2="1151.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="810" x2="1960" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1968.0" y1="846.0" x2="1952.0" y2="846.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1968.0" y1="853.0" x2="1952.0" y2="853.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="1055" x2="1960" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1952.0" y1="1258.0" x2="1968.0" y2="1258.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="1258.0" x2="1969.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="1258.0" x2="1951.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="810" x2="1560" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1214.4" y1="833.9" x2="1206.0" y2="847.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1220.3" y1="837.6" x2="1212.0" y2="851.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="1055" x2="1960" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1900.5" y1="1272.9" x2="1908.9" y2="1259.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1904.7" y1="1266.1" x2="1923.9" y2="1267.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1904.7" y1="1266.1" x2="1914.5" y2="1282.7" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="1300" x2="760" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="464.5" y1="1292.0" x2="464.5" y2="1308.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="464.5" y1="1300.0" x2="447.5" y2="1309.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="464.5" y1="1300.0" x2="447.5" y2="1291.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="760" y1="1300" x2="1160" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1055.5" y1="1308.0" x2="1055.5" y2="1292.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="1300.0" x2="1072.5" y2="1291.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="1300.0" x2="1072.5" y2="1309.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="1300" x2="1560" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1861.5" y1="1308.0" x2="1861.5" y2="1292.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1854.5" y1="1308.0" x2="1854.5" y2="1292.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="1300" x2="1160" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1264.5" y1="1292.0" x2="1264.5" y2="1308.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="1300.0" x2="1247.5" y2="1309.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="1300.0" x2="1247.5" y2="1291.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="180" y1="1495" x2="270" y2="1400" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="203.5" y1="1458.5" x2="215.2" y2="1469.5" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="208.4" y1="1453.4" x2="220.0" y2="1464.4" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="270" y1="1400" x2="360" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="332.1" y1="1343.0" x2="320.2" y2="1332.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="326.1" y1="1337.6" x2="330.8" y2="1319.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="326.1" y1="1337.6" x2="344.2" y2="1331.0" stroke="#6f86a3" stroke-width="1.9"/>
+<ellipse cx="175" cy="95" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="175" y="100" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Email KH</text>
+<ellipse cx="360" cy="75" rx="74" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="360" y="80" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Họ tên KH</text>
+<ellipse cx="995" cy="75" rx="66" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="995" y="80" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã SK</text>
+<ellipse cx="1160" cy="62" rx="80" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1160" y="67" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tên sự kiện</text>
+<ellipse cx="1345" cy="78" rx="86" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1345" y="83" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày &amp; địa điểm</text>
+<ellipse cx="1410" cy="155" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1410" y="160" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Sức chứa</text>
+<ellipse cx="145" cy="390" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="145" y="395" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã KM</text>
+<ellipse cx="130" cy="460" rx="74" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="130" y="465" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tiêu đề KM</text>
+<ellipse cx="155" cy="530" rx="76" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="155" y="535" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Hạn áp dụng</text>
+<ellipse cx="990" cy="345" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="990" y="350" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã YC</text>
+<ellipse cx="1160" cy="330" rx="76" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1160" y="335" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Mức độ / loại</text>
+<ellipse cx="1340" cy="345" rx="82" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1340" y="350" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Kỹ thuật viên</text>
+<ellipse cx="1385" cy="425" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1385" y="430" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Trạng thái</text>
+<ellipse cx="1810" cy="310" rx="72" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1810" y="315" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã ĐK</text>
+<ellipse cx="1985" cy="295" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1985" y="300" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Thương hiệu</text>
+<ellipse cx="2170" cy="325" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2170" y="330" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Email &amp; SĐT</text>
+<ellipse cx="2210" cy="410" rx="78" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2210" y="415" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày dự kiến</text>
+<ellipse cx="135" cy="695" rx="68" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="135" y="700" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã KT</text>
+<ellipse cx="110" cy="770" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="110" y="775" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Thương hiệu</text>
+<ellipse cx="115" cy="845" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="115" y="850" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Mã số thuế</text>
+<ellipse cx="145" cy="920" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="145" y="925" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngành hàng</text>
+<ellipse cx="215" cy="990" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="215" y="995" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Email &amp; SĐT</text>
+<ellipse cx="965" cy="695" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="965" y="700" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã HĐ</text>
+<ellipse cx="1135" cy="675" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1135" y="680" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày BĐ – KT</text>
+<ellipse cx="1300" cy="690" rx="78" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1300" y="695" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Chính sách giá</text>
+<ellipse cx="955" cy="915" rx="78" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="955" y="920" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tiền cọc giữ</text>
+<ellipse cx="1365" cy="915" rx="70" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1365" y="920" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Trạng thái</text>
+<ellipse cx="2215" cy="705" rx="70" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2215" y="710" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã gian</text>
+<ellipse cx="2245" cy="780" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2245" y="785" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tầng / Khu</text>
+<ellipse cx="2240" cy="855" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2240" y="860" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Diện tích m²</text>
+<ellipse cx="2195" cy="930" rx="80" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2195" y="935" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Đơn giá / m²</text>
+<ellipse cx="135" cy="1185" rx="68" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="135" y="1190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã PT</text>
+<ellipse cx="115" cy="1265" rx="74" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="115" y="1270" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày thu</text>
+<ellipse cx="135" cy="1345" rx="80" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="135" y="1350" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Mã tham chiếu</text>
+<ellipse cx="985" cy="1435" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="985" y="1440" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã hóa đơn</text>
+<ellipse cx="1160" cy="1455" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1160" y="1460" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Kỳ phí</text>
+<ellipse cx="1335" cy="1435" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1335" y="1440" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Hạn thanh toán</text>
+<ellipse cx="995" cy="1185" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="995" y="1190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Thuế VAT</text>
+<ellipse cx="1380" cy="1185" rx="72" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1380" y="1190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Trạng thái</text>
+<ellipse cx="2210" cy="1205" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2210" y="1210" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã CS</text>
+<ellipse cx="2240" cy="1280" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2240" y="1285" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Loại &amp; kỳ chốt</text>
+<ellipse cx="2235" cy="1355" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2235" y="1360" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Chỉ số điện</text>
+<ellipse cx="2180" cy="1430" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2180" y="1435" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Chỉ số nước</text>
+<ellipse cx="420" cy="1510" rx="76" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="420" y="1515" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Tên PTTT</text>
+<ellipse cx="650" cy="95" rx="70" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="650" y="100" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="font-style:italic;text-decoration:underline;">Mã ĐK SK</text>
+<ellipse cx="855" cy="95" rx="70" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="855" y="100" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Ngày ĐK</text>
+<ellipse cx="1485" cy="715" rx="72" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="1485" y="720" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">DT thuê (m²)</text>
+<ellipse cx="1655" cy="715" rx="82" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="1655" y="720" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Giá thuê / tháng</text>
+<ellipse cx="985" cy="1055" rx="82" ry="23" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="985" y="1060" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Khoản phí &amp; ĐG</text>
+<ellipse cx="650" cy="1205" rx="74" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="650" y="1210" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="font-style:italic;text-decoration:underline;">Số PT – HĐ</text>
+<ellipse cx="830" cy="1205" rx="78" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="830" y="1210" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Số tiền phân bổ</text>
+<ellipse cx="2130" cy="1055" rx="76" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="2130" y="1060" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Ngày chốt</text>
+<polygon points="760,152.0 828.0,185 760,218.0 692.0,185" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="760" y="190" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Tham gia</text>
+<polygon points="360,610.0 423.0,640 360,670.0 297.0,640" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="360" y="645" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Đăng KM</text>
+<polygon points="755,595.0 818.0,625 755,655.0 692.0,625" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="755" y="630" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Gửi sự cố</text>
+<polygon points="1560,595.0 1623.0,625 1560,655.0 1497.0,625" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="630" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Tại gian</text>
+<polygon points="1960,585.0 2025.0,615 1960,645.0 1895.0,615" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1960" y="620" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Đăng ký</text>
+<polygon points="760,779.0 824.0,810 760,841.0 696.0,810" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="760" y="815" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Ký kết</text>
+<polygon points="1560,778.0 1628.0,810 1560,842.0 1492.0,810" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="815" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Thuê gian</text>
+<polygon points="360,1024.0 424.0,1055 360,1086.0 296.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="360" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Nộp tiền</text>
+<polygon points="1160,1024.0 1227.0,1055 1160,1086.0 1093.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1160" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Phát hành</text>
+<polygon points="1960,1024.0 2027.0,1055 1960,1086.0 1893.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1960" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Chốt kỳ</text>
+<polygon points="1560,1024.0 1627.0,1055 1560,1086.0 1493.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Thuộc HĐ</text>
+<polygon points="760,1268.0 830.0,1300 760,1332.0 690.0,1300" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="760" y="1305" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Phân bổ</text>
+<polygon points="1560,1269.0 1630.0,1300 1560,1331.0 1490.0,1300" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="1305" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Tính phí</text>
+<polygon points="270,1372.0 332.0,1400 270,1428.0 208.0,1400" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="270" y="1405" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Dùng PTTT</text>
+<rect x="260.0" y="161.0" width="200" height="48" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="191" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">KHÁCH THAM QUAN</text>
+<rect x="1077.5" y="161.0" width="165" height="48" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="191" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">SỰ KIỆN</text>
+<rect x="272.5" y="442.0" width="175" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="471" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">KHUYẾN MÃI</text>
+<rect x="1077.5" y="422.0" width="165" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="451" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">BẢO TRÌ</text>
+<rect x="1867.5" y="402.0" width="185" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1960" y="431" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">ĐƠN ĐĂNG KÝ</text>
+<rect x="272.5" y="785.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="816" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">KHÁCH THUÊ</text>
+<rect x="1072.5" y="785.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="816" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">HỢP ĐỒNG</text>
+<rect x="1872.5" y="785.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1960" y="816" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">GIAN HÀNG</text>
+<rect x="272.5" y="1275.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="1306" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">PHIẾU THU</text>
+<rect x="1072.5" y="1275.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="1306" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">HÓA ĐƠN</text>
+<rect x="1872.5" y="1275.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1960" y="1306" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">CHỈ SỐ ĐN</text>
+<rect x="77.5" y="1472.0" width="205" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="180" y="1501" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">PHƯƠNG THỨC THU</text>
+<rect x="1675" y="1465" width="745" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="1693" y="1483" width="72" height="26" rx="2" fill="#3b73b9" stroke="#214b7d" stroke-width="1.5"/><text x="1729" y="1500" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">THỰC THỂ</text><polygon points="1820,1479 1860,1496 1820,1513 1780,1496" fill="#3b73b9" stroke="#214b7d" stroke-width="1.5"/><text x="1820" y="1500" text-anchor="middle" font-size="10.5" font-weight="700" font-style="italic" fill="#fff">Liên kết</text><ellipse cx="1935" cy="1496" rx="56" ry="16" fill="#3b73b9" stroke="#214b7d" stroke-width="1.5"/><text x="1935" y="1500" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" style="font-style:italic;text-decoration:underline;">Khóa chính</text><ellipse cx="2075" cy="1496" rx="68" ry="16" fill="#fff" stroke="#e08e36" stroke-width="1.8"/><text x="2075" y="1500" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Thuộc tính liên kết</text><text x="2161" y="1500" font-size="12" font-weight="600" fill="#334155">|| : Duy nhất (1)   |&lt; : Nhiều (n)</text><text x="1693" y="1538" font-size="12" fill="#475569">Ghi chú: 3 quan hệ nhiều–nhiều (n–n) trọng tâm có thuộc tính riêng: Tham gia (sự kiện), Thuê gian (đơn giá/DT lịch sử), Phân bổ (tiền thu từng hóa đơn).</text>
+</svg></div>
+<script>
+function downloadSvg() {
+  const blob = new Blob([document.getElementById('erdSvg').outerHTML], {type:'image/svg+xml;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ERD_Chen_BaDuMall.svg'; a.click();
+}
+function downloadPng() {
+  const svg = document.getElementById('erdSvg');
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 2460; c.height = 1580;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img, 0, 0);
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ERD_Chen_BaDuMall.png'; a.click();
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+</script>
+</body>
+</html>
