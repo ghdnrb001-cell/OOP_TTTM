@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo Khảo sát, Phân tích &amp; Thiết kế — BaDu Mall V9.5 (MI4090)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 22mm; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Times New Roman', Georgia, serif; font-size:12.5pt; line-height:1.5; color:#111827; background:#eef2f6; }
+  .toolbar { position:sticky; top:0; z-index:20; background:#142e39; color:#fff; padding:10px 22px; display:flex; justify-content:space-between; align-items:center; font-family:'Segoe UI',Arial,sans-serif; }
+  .toolbar button { background:#216c61; color:#fff; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  .wrap { max-width:210mm; margin:20px auto; background:#fff; padding:18mm 18mm; box-shadow:0 8px 30px rgba(15,23,42,.12); }
+  .cover { border:3pt double #1f4e78; padding:24mm 14mm; min-height:245mm; display:flex; flex-direction:column; justify-content:space-between; text-align:center; }
+  .cover h1 { font-size:21pt; color:#1f4e78; margin:12px 0; }
+  .topic { border:1.5pt solid #1f4e78; background:#f0f7ff; padding:16px; border-radius:6px; margin:20px auto; }
+  .page-break { page-break-before: always; break-before: page; }
+  .ch-title { color:#1f4e78; border-bottom:2px solid #1f4e78; padding-bottom:6px; font-size:15.5pt; margin-top:0; }
+  h2 { font-size:14pt; color:#163b40; margin:14px 0 6px; }
+  h3 { font-size:13pt; color:#1f4e78; margin:14px 0 6px; }
+  h4 { font-size:12.5pt; color:#216c61; margin:10px 0 4px; }
+  p, li { text-align:justify; }
+  blockquote { border-left:3px solid #216c61; background:#f4faf8; margin:10px 0; padding:8px 12px; font-style:italic; }
+  code { font-family:Consolas,monospace; font-size:10pt; background:#f1f5f9; padding:1px 4px; border-radius:3px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:10px 12px; border-radius:6px; overflow:auto; font-size:9.5pt; }
+  pre code { background:transparent; color:inherit; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 14px; font-size:10.5pt; }
+  th, td { border:1px solid #cbd5e1; padding:6px 8px; vertical-align:top; text-align:left; }
+  th { background:#1f4e78; color:#fff; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  .erd-box svg { width:100%; height:auto; border:1px solid #cbd5e1; border-radius:6px; }
+  .mermaid { background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; margin:10px 0; text-align:center; }
+  @media print { body { background:#fff; } .toolbar { display:none; } .wrap { box-shadow:none; margin:0; padding:0; max-width:none; } }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span>Báo cáo BTL MI4090 — Hệ thống Quản lý TTTM BaDu Mall V9.5 (Đồng bộ 100% Python OOP + SQLite 3NF)</span>
+  <button onclick="window.print()">In / Xuất PDF (A4)</button>
+</div>
+<div class="wrap">
+  <section class="cover">
+    <div>
+      <div style="font-size:14pt;font-weight:bold;color:#1f4e78;">ĐẠI HỌC BÁCH KHOA HÀ NỘI<br>KHOA TOÁN – TIN (SAMI)</div>
+      <div style="width:120px;height:2pt;background:#1f4e78;margin:14px auto;"></div>
+      <div style="font-size:15pt;font-weight:bold;color:#b91c1c;margin-top:18px;">BÁO CÁO BÀI TẬP LỚN CUỐI KỲ</div>
+      <div style="font-size:13.5pt;font-weight:bold;margin-top:6px;">Học phần: Lập trình Hướng đối tượng (MI4090)</div>
+    </div>
+    <div class="topic">
+      <div style="font-size:11.5pt;color:#475569;margin-bottom:6px;">ĐỀ TÀI XÂY DỰNG HỆ THỐNG THÔNG TIN QUẢN LÝ (HTTTQL)</div>
+      <h1>HỆ THỐNG QUẢN LÝ TRUNG TÂM THƯƠNG MẠI<br>BADU MALL (PHIÊN BẢN V9.5)</h1>
+      <p style="text-align:center;margin:8px 0 0;">Kiến trúc OOP 4 Tầng chuẩn DIP · 4 Mẫu GoF · CSDL SQLite 3NF (25 bảng · 2.094 bản ghi) · REST API FastAPI · Giao diện Web 3 cổng &amp; Sơ đồ 5 tầng SVG · 43/43 Kiểm thử Tự động</p>
+    </div>
+    <div style="text-align:left;max-width:440px;margin:0 auto;font-size:12pt;line-height:1.8;">
+      <div><strong>Nhóm thực hiện:</strong> Nhóm 02 (Phân chia dọc TV1 ↔ TV2)</div>
+      <div><strong>Kho lưu trữ Git:</strong> <code>https://github.com/ghdnrb001-cell/OOP_TTTM</code> (nhánh <code>main</code>)</div>
+      <div><strong>Khởi chạy chuẩn Clean-Room:</strong> <code>python run.py</code> · Kiểm thử: <code>python run_tests.py</code> (43/43 PASS)</div>
+    </div>
+    <div style="font-size:12pt;color:#475569;">Hà Nội — Năm 2026</div>
+  </section>
+  <section class="chapter page-break"><h1 class="ch-title">CHƯƠNG I — KHẢO SÁT HIỆN TRẠNG (4W+1H, NHU CẦU &amp; BIỂU MẪU)</h1><h2>Bước I — Khảo sát Hệ thống Thông tin Quản lý BaDu Mall</h2>
+<p><em>(Theo tài liệu Hướng dẫn Xây dựng HTTTQL — GV. Trần Ngọc Thăng, ĐHBK Hà Nội &amp; Phiếu đánh giá MI4090 Mục 3.1)</em></p>
+<hr>
+<h3>1. Đặt vấn đề &amp; Ý nghĩa hệ thống</h3>
+<p>Trung tâm thương mại (TTTM) <strong>BaDu Mall</strong> quy mô <strong>5 tầng × 3 phân khu (A, B, C)</strong> với hơn 160 vị trí gian hàng thương mại, kiosk, gian chủ lực và tiện ích công cộng cần quản lý đồng bộ 3 nhóm đối tượng: <strong>Khách tham quan</strong>, <strong>Đối tác thuê gian hàng</strong>, và <strong>Ban quản lý nội bộ (9 vai trò)</strong>.</p>
+<h4>Hiện trạng giả định &amp; Nhược điểm quy trình thủ công</h4>
+<ul><li><strong>Hồ sơ rời rạc (Excel / giấy):</strong> Thông tin gian hàng, hợp đồng, biên bản bàn giao và chỉ số điện nước lưu tách rời, khó tra cứu nhanh gian nào còn trống hoặc sắp hết hạn.</li><li><strong>Sai sót tính phí &amp; công nợ:</strong> Tính tiền thuê theo ngày giao kỳ, tiền điện bậc thang, nước, phí chung và đối chiếu chuyển khoản thủ công dễ lệch số liệu; dễ xảy ra xóa nhầm hóa đơn hoặc thu trùng.</li><li><strong>Thiếu minh bạch xử lý sự cố &amp; duyệt hồ sơ:</strong> Không rõ phiếu bảo trì đang ở bước nào (CSKH / Điều phối / Kỹ thuật viên / Giám sát), không lưu lịch sử từ chối/làm lại.</li><li><strong>Thiếu cổng tương tác cho khách &amp; đối tác:</strong> Khách tham quan không tra cứu được vị trí cửa hàng theo tầng/ưu đãi; người thuê không tự xem công nợ hay gửi yêu cầu bảo trì trực tuyến.</li></ul>
+<h4>Đề xuất hệ thống mới &amp; Phạm vi (BTL Nhóm 2 người)</h4>
+<p>Xây dựng hệ thống <strong>BaDu Mall Management System</strong> gồm 3 cổng liên thông trên một CSDL quan hệ 3NF dùng chung, áp dụng kiến trúc OOP 3 tầng và RBAC tại Service Layer.</p>
+<ul><li><strong>Trong phạm vi:</strong> Khai thác mặt bằng &amp; sơ đồ 5 tầng (<code>TV1</code>), Dịch vụ – chỉ số – hóa đơn – công nợ – báo cáo (<code>TV2</code>), Bảo trì 7 bước, Marketing/Sự kiện/Phản hồi, xác thực PBKDF2-SHA256.</li><li><strong>Ngoài phạm vi:</strong> Cổng thanh toán ngân hàng thật, hóa đơn điện tử thuế, IoT công tơ thông minh, bãi xe, PCCC.</li></ul>
+<hr>
+<h3>2. Ma trận Nhu cầu Doanh nghiệp → Chức năng Hệ thống → Lý do Bắt buộc (Vì sao lại cần?)</h3>
+<table><thead><tr><th>Nhu cầu thực tế của Doanh nghiệp (BQL &amp; Khách thuê)</th><th>Chức năng thiết kế trong BaDu Mall</th><th>Tại sao BẮT BUỘC phải có? (Giá trị / Rủi ro nếu thiếu)</th></tr></thead><tbody><tr><td>Nắm trạng thái trống/đã thuê của 165 gian &amp; chào thuê không trùng khách</td><td>Sơ đồ 5 tầng tương tác (<code>spaces</code> + <code>map_units</code>), Đăng ký thuê online, kiểm tra trùng lịch <code>_has_lease_overlap()</code></td><td>Chấm dứt bán trùng 1 gian cho 2 khách trong cùng khoảng thời gian; giúp Sales phát hiện khu vắng khách theo tầng/khu để điều chỉnh giá hoặc tổ chức sự kiện hút khách.</td></tr><tr><td>Thuê gộp nhiều gian cho khách lớn &amp; kiểm soát Sales tự ý giảm giá</td><td>Hợp đồng nhiều gian Master–Detail, Chiến lược giá (<code>EarlyBird ≤12t -10%</code>, <code>LongTerm &gt;36t -15%</code>), Duyệt <code>&gt;500M</code></td><td>Đáp ứng chuỗi/F&amp;B thuê nhiều ô liền kề; áp đúng điều kiện thời hạn ưu đãi và buộc Giám đốc phê duyệt hợp đồng giá trị lớn chống thất thoát doanh thu.</td></tr><tr><td>Đảm bảo &quot;cầm đằng chuôi&quot; trước khi giao gian &amp; khi khách thanh lý</td><td>Bàn giao <code>OPEN</code> (kiểm cọc <code>≥ 3 × tiền thuê tháng</code>) &amp; Quyết toán <code>CLOSE</code> (đủ hóa đơn + chỉ số cuối + nợ = 0)</td><td>Khóa cứng bằng <code>ILeaseState</code> State Guard: chưa nộp đủ cọc thì chưa mở cửa nhận gian; còn công nợ hoặc chưa chốt công tơ cuối thì chưa cho hoàn cọc rời mall.</td></tr><tr><td>Tính đúng tiền thuê lẻ ngày, điện bậc thang, không sai số liệu cũ khi đổi giá</td><td>Chốt chỉ số liên tiếp <code>PERIOD</code>, Hóa đơn M–D tính <code>prorated</code> + 2 bậc điện, Snapshot giá trên <code>lease_items</code> &amp; <code>invoice_lines</code></td><td>Minh bạch công thức cho khách kiểm chứng; khi BQL tăng đơn giá niêm yết cho năm sau, hợp đồng và hóa đơn cũ giữ nguyên lịch sử tuyệt đối.</td></tr><tr><td>Kiểm soát dòng tiền sạch, chống xóa lén chứng từ &amp; giảm tải CSKH</td><td>Phiếu thu phân bổ nhiều hóa đơn, Hoàn tác <code>voided</code> (không xóa cứng), Báo CK <code>PaymentClaim</code>, 9 vai trò RBAC tại BLL</td><td>Khớp 1 lần chuyển khoản trả nhiều tháng; lưu vết kiểm toán chống thất thoát sổ quỹ; khách thuê tự xem công nợ, báo CK &amp; theo dõi bảo trì trực tuyến.</td></tr><tr><td>Xử lý sự cố M&amp;E kịp thời &amp; Ban Giám đốc ra quyết định nhanh</td><td>Quy trình Bảo trì 7 bước (có nghiệm thu làm lại) &amp; 5 Báo cáo (<code>BC1–BC5</code>) xuất Excel/PDF sạch font</td><td>Sự cố không bị trôi tin nhắn, có bước khách/giám sát nghiệm thu; Giám đốc xem tức thì tỷ lệ lấp đầy (<code>BC1</code>), HĐ sắp đáo hạn 30 ngày (<code>BC2</code>) và thực thu (<code>BC5</code>).</td></tr></tbody></table>
+<hr>
+<h3>3. Khảo sát 4W + 1H</h3>
+<table><thead><tr><th>Câu hỏi</th><th>Nội dung khảo sát tại BaDu Mall</th><th>Ánh xạ trong phần mềm</th></tr></thead><tbody><tr><td><strong>WHO</strong> (Ai sử dụng?)</td><td>Khách tham quan; Đối tác/Người thuê (<code>K1..K123</code>); 9 vai trò BQL (<code>Admin</code>, <code>Giám đốc BQL</code>, <code>NV Kinh doanh</code>, <code>Kế toán</code>, <code>CSKH</code>, <code>Điều phối FM</code>, <code>Kỹ thuật viên</code>, <code>Giám sát</code>, <code>Marketing</code>).</td><td>Cổng <code>public</code>, <code>tenant</code>, <code>admin</code>; bảng <code>users</code> + <code>AuthGuard</code>.</td></tr><tr><td><strong>WHAT</strong> (Quản lý cái gì?)</td><td>Gian hàng &amp; bản đồ 5 tầng; Hồ sơ khách thuê; Đăng ký thuê &amp; Hợp đồng nhiều gian; Biên bản bàn giao; Chỉ số điện nước; Hóa đơn &amp; Phiếu thu nhiều hóa đơn; Bảo trì 7 trạng thái; Khuyến mãi, Sự kiện, Phản ánh, Thông báo; 5 Báo cáo (<code>BC1</code>–<code>BC5</code>).</td><td>25 bảng CSDL 3NF (<code>database/schema.sql</code>) và 22 lớp Domain Entity.</td></tr><tr><td><strong>WHERE</strong> (Ở đâu?)</td><td>Tại TTTM BaDu Mall gồm 5 tầng (Tầng 1 Thời trang → Tầng 5 Giải trí) × 3 phân khu (A Cánh Tây, B Trung tâm, C Cánh Đông).</td><td><code>spaces</code>, <code>map_units</code>, sơ đồ SVG tương tác (<code>floorPlan</code>).</td></tr><tr><td><strong>WHEN</strong> (Khi nào?)</td><td>Khi khách đăng ký thuê; khi lập/duyệt/ký/đóng hợp đồng; đầu/cuối kỳ bàn giao (<code>OPEN</code>/<code>CLOSE</code>); chốt chỉ số &amp; xuất hóa đơn hàng tháng (<code>2026-09</code>..<code>2026-11</code>); khi phát sinh sự cố, chuyển khoản, sự kiện.</td><td>Bắt buộc mốc ngày hợp lệ, kiểm tra trùng lịch <code>overlap</code>, chốt kỳ liên tiếp.</td></tr><tr><td><strong>HOW</strong> (Như thế nào?)</td><td>Dữ liệu tập trung 3NF; phân quyền RBAC ở cả UI &amp; BLL; các giao dịch đa bảng bọc ACID Transaction (<code>SqliteUnitOfWork</code>); lưu lịch sử giá trên <code>lease_items</code> &amp; <code>invoice_lines</code>; báo cáo trực quan + xuất Excel/PDF.</td><td>Kiến trúc 3 tầng + 4 mẫu GoF (<code>Strategy</code>, <code>State</code>, <code>Observer</code>, <code>Factory Method</code>).</td></tr></tbody></table>
+<hr>
+<h3>4. Xác định Output của Khảo sát (Input cho bước Phân tích)</h3>
+<h4>A. Danh mục Biểu mẫu (Forms)</h4>
+<ol><li><strong>BM01 — Phiếu đăng ký thuê mặt bằng:</strong> Thương hiệu, ngành hàng, người liên hệ, email, SĐT, gian đăng ký, ngày dự kiến (<code>LeaseRequest</code>).</li><li><strong>BM02 — Hồ sơ hợp đồng thuê nhiều gian:</strong> Khách thuê, chính sách giá, thời hạn, danh sách gian &amp; tiền thuê tháng snapshot, tiền cọc 3 tháng (<code>Lease</code> + <code>LeaseItem</code>).</li><li><strong>BM03 — Biên bản bàn giao nhận/trả mặt bằng (<code>OPEN</code>/<code>CLOSE</code>):</strong> Ngày bàn giao, xác nhận hiện trạng từng gian, chỉ số điện/nước chốt mở/đóng (<code>MeterReading</code>).</li><li><strong>BM04 — Phiếu chốt chỉ số điện nước định kỳ (<code>PERIOD</code>):</strong> Hợp đồng/gian, kỳ chốt, ngày chốt, điện cũ→mới, nước cũ→mới, lịch sử điều chỉnh.</li><li><strong>BM05 — Hóa đơn tiền thuê &amp; dịch vụ hàng tháng:</strong> Dòng tiền thuê theo ngày (<code>prorated</code>), điện bậc 1/2, nước, phí chung, giảm giá, VAT 10% (<code>Invoice</code> + <code>InvoiceLine</code>).</li><li><strong>BM06 — Phiếu thu tiền &amp; phân bổ công nợ:</strong> Khách thuê, phương thức thu, ngày thu, mã tham chiếu, phân bổ nhiều hóa đơn (<code>Receipt</code> + <code>ReceiptAllocation</code>).</li><li><strong>BM07 — Phiếu yêu cầu bảo trì 7 bước:</strong> Gian hàng, nhóm sự cố, mức độ ưu tiên, mô tả, lịch sử tiếp nhận/phân công/xử lý/nghiệm thu/bàn giao (<code>MaintenanceTicket</code>).</li></ol>
+<h4>B. Danh mục Báo cáo thống kê (5 Báo cáo)</h4>
+<ul><li><strong>BC1:</strong> Tỷ lệ lấp đầy mặt bằng theo tầng (diện tích &amp; số gian khả dụng / đã nhận).</li><li><strong>BC2:</strong> Danh sách hợp đồng đến hạn / quá hạn trong 30 ngày &amp; tiền cọc đang giữ.</li><li><strong>BC3:</strong> Thống kê tiêu thụ điện (kWh) và nước (m³) theo tháng ghi chỉ số.</li><li><strong>BC4:</strong> Báo cáo công nợ khách thuê theo hóa đơn (trong hạn / quá hạn / đã thu đủ).</li><li><strong>BC5:</strong> Tổng hợp phí phát hành (trước VAT, VAT, tổng cộng) và thực thu theo tháng nhận tiền.</li></ul></section><section class="chapter page-break"><h1 class="ch-title">CHƯƠNG II — PHÂN TÍCH HỆ THỐNG (BFD 6 NHÁNH, 10 USE CASE &amp; QUY TẮC)</h1><h2>Bước II — Phân tích Hệ thống (BFD, ERD, DFD, Use Case &amp; Quy tắc nghiệp vụ)</h2>
+<p><em>(Ánh xạ 2 chiều <code>A ↔ B</code> theo Hướng dẫn Thầy Trần Ngọc Thăng &amp; Rubric MI4090 Mục 1.1, 3.1–3.3)</em></p>
+<hr>
+<h3>1. Sơ đồ Phân cấp Chức năng (BFD — 3 cấp, 6 nhánh cấp 2: 3 chung + 3 nghiệp vụ)</h3>
+<blockquote>Quy chuẩn Thầy Thăng: 3 chức năng chung (<code>Quản trị</code>, <code>Danh mục</code>, <code>Báo cáo</code>) + các chức năng riêng theo nghiệp vụ; mỗi chức năng mức dưới đỉnh ánh xạ tới một Form/Module chương trình.</blockquote>
+<div class="mermaid">
+flowchart TD
+    F1[&quot;F1. Hệ thống Quản lý TTTM BaDu Mall&quot;]
+    F1 --&gt; F11[&quot;F1.1 Quản trị Hệ thống (Chung)&quot;]
+    F1 --&gt; F12[&quot;F1.2 Quản lý Danh mục (Chung)&quot;]
+    F1 --&gt; F13[&quot;F1.3 Khai thác Mặt bằng &amp; Hợp đồng [TV1]&quot;]
+    F1 --&gt; F14[&quot;F1.4 Quản lý Phí, Hóa đơn &amp; Thu nợ [TV2]&quot;]
+    F1 --&gt; F15[&quot;F1.5 Vận hành Bảo trì &amp; Truyền thông&quot;]
+    F1 --&gt; F16[&quot;F1.6 Báo cáo Thống kê (Chung)&quot;]
+
+    F11 --&gt; F111[&quot;F1.1.1 Đăng nhập &amp; Phân quyền RBAC (frm000_dang_nhap)&quot;]
+    F11 --&gt; F112[&quot;F1.1.2 Nhật ký Kiểm toán &amp; Khôi phục Seed&quot;]
+
+    F12 --&gt; F121[&quot;F1.2.1 Gian hàng &amp; Sơ đồ 5 tầng (frm001_dm_gian_hang)&quot;]
+    F12 --&gt; F122[&quot;F1.2.2 Hồ sơ Khách thuê (frm001_dm_khach_thue)&quot;]
+    F12 --&gt; F123[&quot;F1.2.3 Dịch vụ, Bảng giá &amp; PTTT (frm001_dm_dich_vu)&quot;]
+
+    F13 --&gt; F131[&quot;F1.3.1 Tiếp nhận &amp; Duyệt Đăng ký thuê&quot;]
+    F13 --&gt; F132[&quot;F1.3.2 Lập, Duyệt &amp; Ký Hợp đồng nhiều gian (M-D)&quot;]
+    F13 --&gt; F133[&quot;F1.3.3 Bàn giao Nhận/Trả &amp; Quyết toán Thanh lý&quot;]
+    F13 --&gt; F134[&quot;F1.3.4 Yêu cầu Gia hạn / Trả mặt bằng&quot;]
+
+    F14 --&gt; F141[&quot;F1.4.1 Ghi &amp; Hiệu chỉnh Chỉ số Điện Nước&quot;]
+    F14 --&gt; F142[&quot;F1.4.2 Lập &amp; Hủy Hóa đơn Tháng (M-D)&quot;]
+    F14 --&gt; F143[&quot;F1.4.3 Thu tiền, Phân bổ Đa hóa đơn (M-D) &amp; Hoàn tác&quot;]
+    F14 --&gt; F144[&quot;F1.4.4 Đối chiếu Thông báo Chuyển khoản&quot;]
+
+    F15 --&gt; F151[&quot;F1.5.1 Bảo trì &amp; Hỗ trợ 7 Trạng thái (M-D Lịch sử)&quot;]
+    F15 --&gt; F152[&quot;F1.5.2 Kiểm duyệt Khuyến mãi &amp; Sự kiện / Thông báo&quot;]
+    F15 --&gt; F153[&quot;F1.5.3 Tiếp nhận &amp; Xử lý Phản ánh Khách tham quan&quot;]
+
+    F16 --&gt; F161[&quot;F1.6.1 BC1 Tỷ lệ lấp đầy &amp; BC2 HĐ đến hạn [TV1]&quot;]
+    F16 --&gt; F162[&quot;F1.6.2 BC3 Điện nước, BC4 Công nợ &amp; BC5 Phí-Thực thu [TV2]&quot;]
+</div>
+<hr>
+<h3>2. Ánh xạ Use Case Cốt lõi (≥ 8 UC, có ≥ 2 luồng liên phân hệ TV1 ↔ TV2)</h3>
+<table><thead><tr><th>Mã UC</th><th>Tên Use Case</th><th>Tác nhân</th><th>Phân hệ</th><th>Form / Endpoint / Service đối ứng</th></tr></thead><tbody><tr><td><strong>UC01</strong></td><td>Đăng nhập &amp; kiểm soát quyền RBAC</td><td>Nhân viên (9 vai trò), Người thuê</td><td>Chung</td><td><code>AuthService.login_staff</code> / <code>login_tenant</code>, <code>AuthGuard</code></td></tr><tr><td><strong>UC02</strong></td><td>Quản lý Gian hàng trực tiếp trên Sơ đồ 5 tầng</td><td>NV Kinh doanh, Admin</td><td>TV1</td><td><code>mapView</code> (<code>frm001_dm_gian_hang</code>), <code>LeasingService.save_map_space</code></td></tr><tr><td><strong>UC03</strong></td><td>Đăng ký thuê online &amp; Chuyển đổi thành Hợp đồng nháp</td><td>Khách tham quan → NV Kinh doanh</td><td>TV1</td><td><code>applyLease</code> → <code>applications</code> → <code>LeasingService.convert_application_to_lease</code></td></tr><tr><td><strong>UC04</strong></td><td>Lập Hợp đồng nhiều gian (M-D), Duyệt vượt ngưỡng &amp; Ký</td><td>NV Kinh doanh, Giám đốc BQL</td><td>TV1</td><td><code>leases</code> (<code>frm002_nv_hop_dong</code>), <code>LeasingService.save_draft_lease</code> / <code>change_lease_status</code></td></tr><tr><td><strong>UC05</strong></td><td>Thu cọc → Bàn giao Nhận mặt bằng (<code>OPEN</code>)</td><td>Kế toán [TV2] ↔ Kinh doanh [TV1]</td><td><strong>Liên PH TV1↔TV2</strong></td><td><code>collectDeposit</code> → <code>handover</code> (<code>LeasingService.handover</code>)</td></tr><tr><td><strong>UC06</strong></td><td>Chốt chỉ số Điện Nước &amp; Lập Hóa đơn bậc thang (M-D)</td><td>Kỹ thuật viên, Kế toán</td><td>TV2 (đọc TV1)</td><td><code>meters</code>, <code>invoices</code> (<code>BillingService.record_meter</code> / <code>issue_invoice</code>)</td></tr><tr><td><strong>UC07</strong></td><td>Báo chuyển khoản &amp; Lập Phiếu thu phân bổ đa hóa đơn (M-D)</td><td>Người thuê ↔ Kế toán</td><td>TV2</td><td><code>claimPayment</code>, <code>payments</code> (<code>BillingService.create_receipt</code>)</td></tr><tr><td><strong>UC08</strong></td><td>Trả mặt bằng (<code>CLOSE</code>) &amp; Quyết toán Đóng Hợp đồng</td><td>Kinh doanh [TV1] ↔ Kế toán [TV2] ↔ Giám đốc</td><td><strong>Liên PH TV1↔TV2</strong></td><td><code>LeasingService.settle_and_close_lease</code> (kiểm tra đủ hóa đơn &amp; hết nợ bên TV2)</td></tr><tr><td><strong>UC09</strong></td><td>Quy trình Bảo trì 7 trạng thái (có Nghiệm thu làm lại)</td><td>Người thuê, CSKH, Điều phối, KTV, Giám sát</td><td>Vận hành</td><td><code>support</code> (<code>OperationsService.process_ticket_staff</code>)</td></tr><tr><td><strong>UC10</strong></td><td>Xem &amp; Xuất Báo cáo Tổng hợp BC1–BC5 (Excel/PDF/CSV)</td><td>Quản lý, Kinh doanh, Kế toán</td><td><strong>Liên PH TV1↔TV2</strong></td><td><code>reports</code> (<code>ReportService.generate</code> / <code>export_report</code>)</td></tr></tbody></table>
+<hr>
+<h3>3. Sơ đồ Thực thể Liên kết (ERD — Thực thể cụ thể, trừu tượng &amp; ≥ 3 liên kết <code>n–n</code> có thuộc tính)</h3>
+<div class="mermaid">
+erDiagram
+    TENANT ||--o{ LEASE : &quot;ky_ket&quot;
+    LEASE ||--|{ LEASE_ITEM : &quot;gom_gian&quot;
+    SPACE ||--o{ LEASE_ITEM : &quot;duoc_thue_trong&quot;
+    MAP_UNIT |o--o| SPACE : &quot;gan_vi_tri&quot;
+    SPACE ||--o{ LEASE_REQUEST : &quot;nhan_dang_ky&quot;
+    LEASE ||--o{ RENEWAL_REQUEST : &quot;yeu_cau&quot;
+
+    LEASE ||--o{ METER_READING : &quot;chot_chi_so&quot;
+    SPACE ||--o{ METER_READING : &quot;cong_to&quot;
+    LEASE ||--o{ INVOICE : &quot;phat_hanh&quot;
+    INVOICE ||--|{ INVOICE_LINE : &quot;chi_tiet_dong&quot;
+
+    RECEIPT ||--|{ RECEIPT_ALLOCATION : &quot;phan_bo&quot;
+    INVOICE ||--o{ RECEIPT_ALLOCATION : &quot;duoc_thanh_toan&quot;
+    PAYMENT_METHOD ||--o{ RECEIPT : &quot;hinh_thuc&quot;
+    INVOICE ||--o{ PAYMENT_CLAIM : &quot;bao_chuyen_khoan&quot;
+
+    TENANT ||--o{ MAINTENANCE_TICKET : &quot;gui_su_co&quot;
+    SPACE ||--o{ MAINTENANCE_TICKET : &quot;tai_gian&quot;
+    MAINTENANCE_TICKET ||--o{ TICKET_HISTORY : &quot;lich_su&quot;
+
+    MALL_EVENT ||--o{ EVENT_REGISTRATION : &quot;co_luot_dang_ky&quot;
+    TENANT ||--o{ PROMOTION : &quot;dang_uu_dai&quot;
+</div>
+<h4>Giải trình thuộc tính lịch sử ở liên kết <code>n–n</code> (Câu hỏi B→A trọng tâm)</h4>
+<ol><li><strong><code>Lease ↔ Space</code> qua <code>LeaseItem</code> (<code>lease_items</code>)</strong>: Lưu <code>area_snapshot</code> và <code>monthly_rent_snapshot</code> tại thời điểm ký hợp đồng, vì đơn giá cơ sở <code>Space.rate</code> hoặc chính sách ưu đãi (<code>standard</code>, <code>early -10%</code>, <code>long -15%</code>) có thể thay đổi về sau nhưng hợp đồng đã ký phải giữ nguyên giá đã cam kết.</li><li><strong><code>Invoice ↔ InvoiceLine</code> (<code>invoice_lines</code>)</strong>: Lưu <code>description</code>, <code>quantity</code>, <code>unit_price</code> theo bảng giá hiệu lực tại thời điểm phát hành hóa đơn. Khi Admin chỉnh bảng giá <code>ServiceRateConfig</code>, hóa đơn cũ không bị tính lại sai lệch lịch sử.</li><li><strong><code>Receipt ↔ Invoice</code> qua <code>ReceiptAllocation</code> (<code>receipt_allocations</code>)</strong>: Một phiếu thu có thể trả cho nhiều hóa đơn của cùng khách thuê và một hóa đơn có thể thu làm nhiều đợt (<code>PartialPaid</code> → <code>Paid</code>), với thuộc tính <code>amount</code> ghi chính xác số tiền phân bổ cho từng hóa đơn.</li><li><strong><code>MallEvent ↔ Visitor</code> qua <code>EventRegistration</code> (<code>event_registrations</code>)</strong>: Ràng buộc duy nhất <code>(event_id, email)</code> để chống đăng ký trùng và đếm sức chứa.</li></ol>
+<hr>
+<h3>4. Quy tắc Nghiệp vụ &amp; Ma trận Phân quyền (DFD → Thân hàm Code)</h3>
+<table><thead><tr><th>Mã QT</th><th>Quy tắc nghiệp vụ phi tầm thường</th><th>Tiền điều kiện / Bất biến</th><th>Vị trí cài đặt (Domain / Service)</th></tr></thead><tbody><tr><td><strong>QT01</strong></td><td><strong>Chống trùng lịch thuê mặt bằng</strong></td><td>Không gian không <code>off</code>; không trùng khoảng <code>[start, end]</code> với HĐ <code>Signed</code>/<code>Active</code>/<code>Closing</code>.</td><td><code>LeasingService._has_lease_overlap()</code></td></tr><tr><td><strong>QT02</strong></td><td><strong>Chính sách giá theo thời hạn &amp; Ngưỡng duyệt</strong></td><td><code>Early Bird -10%</code> chỉ cho phép <code>≤ 12</code> tháng; <code>Dài hạn -15%</code> yêu cầu <code>&gt; 36</code> tháng; Tổng giá trị HĐ <code>&gt; 500.000.000 đ</code> bắt buộc qua Giám đốc duyệt (<code>PendingApproval</code>).</td><td><code>PricingStrategyRegistry</code>, <code>Lease.needs_director_approval()</code>, <code>LeaseStateFactory</code></td></tr><tr><td><strong>QT03</strong></td><td><strong>Điều kiện nhận mặt bằng (<code>OPEN</code>)</strong></td><td>Hợp đồng phải ở trạng thái <code>Signed</code> và <code>deposit &gt;= 3 * monthly_rent</code>.</td><td><code>Lease.handover_open()</code>, <code>LeasingService.handover()</code></td></tr><tr><td><strong>QT04</strong></td><td><strong>Chỉ số đơn điệu &amp; liên tiếp kỳ</strong></td><td><code>e1 &gt;= e0</code>, <code>w1 &gt;= w0</code>; kỳ chốt <code>PERIOD</code> phải kế tiếp kỳ trước, không nhảy cóc/trùng; chỉ sửa/xóa bản chốt mới nhất chưa có hóa đơn.</td><td><code>MeterReading</code>, <code>BillingService.record_meter()</code> / <code>edit_meter()</code></td></tr><tr><td><strong>QT05</strong></td><td><strong>Tính hóa đơn theo ngày giao kỳ &amp; Điện bậc thang</strong></td><td>Tiền thuê tính theo <code>days / days_in_month</code>; Điện tính 2 bậc (<code>0..threshold</code> giá <code>e1</code>, vượt giá <code>e2</code>); 1 HĐ hiệu lực / gian / kỳ; không giảm giá vượt tổng trước thuế.</td><td><code>Lease.prorated_rent_for_month()</code>, <code>TieredElectricRateStrategy</code>, <code>BillingService.preview_invoice()</code></td></tr><tr><td><strong>QT06</strong></td><td><strong>Phân bổ phiếu thu &amp; Hoàn tác an toàn</strong></td><td>Số tiền phân bổ nguyên dương <code>&lt;= debt(inv)</code>; không vượt nợ; không thu cho HĐ đã hủy/khóa; không xóa cứng phiếu thu mà đánh dấu <code>voided</code> và đồng bộ lại trạng thái HĐ + Claim.</td><td><code>BillingService.create_receipt()</code> / <code>reverse_receipt()</code></td></tr><tr><td><strong>QT07</strong></td><td><strong>Quyết toán thanh lý hợp đồng (<code>Closing → Closed</code>)</strong></td><td>Phải đủ hóa đơn mọi tháng trong <code>[received, returned]</code>, đủ chỉ số <code>CLOSE</code> đúng ngày trả, công nợ <code>= 0</code>, không còn <code>PaymentClaim</code> chờ duyệt; hoàn cọc và khóa toàn bộ hóa đơn.</td><td><code>LeasingService.settle_and_close_lease()</code></td></tr><tr><td><strong>QT08</strong></td><td><strong>Bảo trì 7 trạng thái &amp; RBAC đa tầng</strong></td><td>Chuyển đúng tuyến <code>Mới → Đã tiếp nhận → Đã phân công → Đang xử lý → Chờ nghiệm thu → Chờ bàn giao → Hoàn thành</code>; Giám sát/Người thuê từ chối trả về <code>Đang xử lý</code>; <code>AuthGuard</code> chặn mọi vai trò sai ngay tại Service.</td><td><code>MaintenanceTicket</code>, <code>OperationsService</code>, <code>AuthGuard</code></td></tr></tbody></table><h3>3.1 Sơ đồ Thực thể – Liên kết Chuẩn Mô hình Chen (Vector 0 chồng lấn)</h3><div class="erd-box"><svg id="erdSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2460 1580" width="2460" height="1580" style="background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+<defs><filter id="sh" x="-8%" y="-8%" width="116%" height="116%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1e3a5f" flood-opacity="0.16"/></filter></defs>
+<text x="48" y="42" font-size="22" font-weight="700" fill="#18365c">SƠ ĐỒ THỰC THỂ – LIÊN KẾT (ERD MÔ HÌNH CHEN) · HỆ THỐNG BADU MALL V9.5</text>
+<text x="48" y="66" font-size="13.5" fill="#4b6484">12 Thực thể cốt lõi · 14 Mối liên kết · Phân biệt rõ Thuộc tính thực thể (Xanh), Khóa chính (Gạch chân nghiêng) &amp; Thuộc tính liên kết (Viền cam)</text>
+<line x1="360" y1="185" x2="175" y2="95" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="185" x2="360" y2="75" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="995" y2="75" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="1160" y2="62" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="1345" y2="78" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="185" x2="1410" y2="155" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="465" x2="145" y2="390" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="465" x2="130" y2="460" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="465" x2="155" y2="530" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="990" y2="345" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="1160" y2="330" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="1340" y2="345" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="445" x2="1385" y2="425" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="1810" y2="310" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="1985" y2="295" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="2170" y2="325" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="425" x2="2210" y2="410" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="135" y2="695" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="110" y2="770" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="115" y2="845" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="145" y2="920" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="810" x2="215" y2="990" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="965" y2="695" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="1135" y2="675" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="1300" y2="690" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="955" y2="915" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="810" x2="1365" y2="915" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2215" y2="705" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2245" y2="780" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2240" y2="855" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="810" x2="2195" y2="930" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="1300" x2="135" y2="1185" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="1300" x2="115" y2="1265" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="1300" x2="135" y2="1345" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="985" y2="1435" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="1160" y2="1455" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="1335" y2="1435" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="995" y2="1185" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1300" x2="1380" y2="1185" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2210" y2="1205" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2240" y2="1280" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2235" y2="1355" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1300" x2="2180" y2="1430" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="180" y1="1495" x2="420" y2="1510" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="185" x2="650" y2="95" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="185" x2="855" y2="95" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1560" y1="810" x2="1485" y2="715" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1560" y1="810" x2="1655" y2="715" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1160" y1="1055" x2="985" y2="1055" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="1300" x2="650" y2="1205" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="760" y1="1300" x2="830" y2="1205" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="1960" y1="1055" x2="2130" y2="1055" stroke="#6f86a3" stroke-width="1.5"/>
+<line x1="360" y1="185" x2="760" y2="185" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="477.0" y1="177.0" x2="477.0" y2="193.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="477.0" y1="185.0" x2="460.0" y2="194.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="477.0" y1="185.0" x2="460.0" y2="176.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="760" y1="185" x2="1160" y2="185" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1060.5" y1="193.0" x2="1060.5" y2="177.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1060.5" y1="185.0" x2="1077.5" y2="176.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1060.5" y1="185.0" x2="1077.5" y2="194.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="360" y2="640" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="352.0" y1="774.0" x2="368.0" y2="774.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="352.0" y1="767.0" x2="368.0" y2="767.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="640" x2="360" y2="465" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="368.0" y1="505.0" x2="352.0" y2="505.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="505.0" x2="351.0" y2="488.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="505.0" x2="369.0" y2="488.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="755" y2="625" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="419.9" y1="773.1" x2="426.7" y2="787.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="426.3" y1="770.1" x2="433.1" y2="784.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="755" y1="625" x2="1160" y2="445" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1096.0" y1="482.2" x2="1089.5" y2="467.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1092.7" y1="474.9" x2="1104.6" y2="459.8" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1092.7" y1="474.9" x2="1111.9" y2="476.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="810" x2="1560" y2="625" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1892.6" y1="787.6" x2="1899.3" y2="773.1" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1886.3" y1="784.7" x2="1893.0" y2="770.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="625" x2="1160" y2="445" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1229.9" y1="467.7" x2="1223.3" y2="482.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1226.6" y1="475.0" x2="1207.4" y2="476.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1226.6" y1="475.0" x2="1214.8" y2="459.8" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="810" x2="1960" y2="615" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1952.0" y1="774.0" x2="1968.0" y2="774.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1952.0" y1="767.0" x2="1968.0" y2="767.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="615" x2="1960" y2="425" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1968.0" y1="465.0" x2="1952.0" y2="465.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="465.0" x2="1951.0" y2="448.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="465.0" x2="1969.0" y2="448.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="760" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="458.5" y1="802.0" x2="458.5" y2="818.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="465.5" y1="802.0" x2="465.5" y2="818.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="760" y1="810" x2="1160" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1055.5" y1="818.0" x2="1055.5" y2="802.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="810.0" x2="1072.5" y2="801.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="810.0" x2="1072.5" y2="819.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="810" x2="1560" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1264.5" y1="802.0" x2="1264.5" y2="818.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="810.0" x2="1247.5" y2="819.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="810.0" x2="1247.5" y2="801.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="810" x2="1960" y2="810" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1855.5" y1="818.0" x2="1855.5" y2="802.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1855.5" y1="810.0" x2="1872.5" y2="801.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1855.5" y1="810.0" x2="1872.5" y2="819.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="810" x2="360" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="368.0" y1="846.0" x2="352.0" y2="846.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="368.0" y1="853.0" x2="352.0" y2="853.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="1055" x2="360" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="352.0" y1="1258.0" x2="368.0" y2="1258.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="1258.0" x2="369.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360.0" y1="1258.0" x2="351.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="810" x2="1160" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1168.0" y1="846.0" x2="1152.0" y2="846.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1168.0" y1="853.0" x2="1152.0" y2="853.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="1055" x2="1160" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1152.0" y1="1258.0" x2="1168.0" y2="1258.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160.0" y1="1258.0" x2="1169.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160.0" y1="1258.0" x2="1151.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="810" x2="1960" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1968.0" y1="846.0" x2="1952.0" y2="846.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1968.0" y1="853.0" x2="1952.0" y2="853.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="1055" x2="1960" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1952.0" y1="1258.0" x2="1968.0" y2="1258.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="1258.0" x2="1969.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960.0" y1="1258.0" x2="1951.0" y2="1275.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1160" y1="810" x2="1560" y2="1055" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1214.4" y1="833.9" x2="1206.0" y2="847.6" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1220.3" y1="837.6" x2="1212.0" y2="851.2" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="1055" x2="1960" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1900.5" y1="1272.9" x2="1908.9" y2="1259.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1904.7" y1="1266.1" x2="1923.9" y2="1267.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1904.7" y1="1266.1" x2="1914.5" y2="1282.7" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="360" y1="1300" x2="760" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="464.5" y1="1292.0" x2="464.5" y2="1308.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="464.5" y1="1300.0" x2="447.5" y2="1309.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="464.5" y1="1300.0" x2="447.5" y2="1291.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="760" y1="1300" x2="1160" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1055.5" y1="1308.0" x2="1055.5" y2="1292.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="1300.0" x2="1072.5" y2="1291.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1055.5" y1="1300.0" x2="1072.5" y2="1309.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1960" y1="1300" x2="1560" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1861.5" y1="1308.0" x2="1861.5" y2="1292.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1854.5" y1="1308.0" x2="1854.5" y2="1292.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1560" y1="1300" x2="1160" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="1264.5" y1="1292.0" x2="1264.5" y2="1308.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="1300.0" x2="1247.5" y2="1309.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="1264.5" y1="1300.0" x2="1247.5" y2="1291.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="180" y1="1495" x2="270" y2="1400" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="203.5" y1="1458.5" x2="215.2" y2="1469.5" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="208.4" y1="1453.4" x2="220.0" y2="1464.4" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="270" y1="1400" x2="360" y2="1300" stroke="#6f86a3" stroke-width="1.75"/>
+<line x1="332.1" y1="1343.0" x2="320.2" y2="1332.3" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="326.1" y1="1337.6" x2="330.8" y2="1319.0" stroke="#6f86a3" stroke-width="1.9"/>
+<line x1="326.1" y1="1337.6" x2="344.2" y2="1331.0" stroke="#6f86a3" stroke-width="1.9"/>
+<ellipse cx="175" cy="95" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="175" y="100" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Email KH</text>
+<ellipse cx="360" cy="75" rx="74" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="360" y="80" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Họ tên KH</text>
+<ellipse cx="995" cy="75" rx="66" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="995" y="80" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã SK</text>
+<ellipse cx="1160" cy="62" rx="80" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1160" y="67" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tên sự kiện</text>
+<ellipse cx="1345" cy="78" rx="86" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1345" y="83" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày &amp; địa điểm</text>
+<ellipse cx="1410" cy="155" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1410" y="160" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Sức chứa</text>
+<ellipse cx="145" cy="390" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="145" y="395" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã KM</text>
+<ellipse cx="130" cy="460" rx="74" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="130" y="465" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tiêu đề KM</text>
+<ellipse cx="155" cy="530" rx="76" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="155" y="535" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Hạn áp dụng</text>
+<ellipse cx="990" cy="345" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="990" y="350" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã YC</text>
+<ellipse cx="1160" cy="330" rx="76" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1160" y="335" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Mức độ / loại</text>
+<ellipse cx="1340" cy="345" rx="82" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1340" y="350" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Kỹ thuật viên</text>
+<ellipse cx="1385" cy="425" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1385" y="430" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Trạng thái</text>
+<ellipse cx="1810" cy="310" rx="72" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1810" y="315" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã ĐK</text>
+<ellipse cx="1985" cy="295" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1985" y="300" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Thương hiệu</text>
+<ellipse cx="2170" cy="325" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2170" y="330" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Email &amp; SĐT</text>
+<ellipse cx="2210" cy="410" rx="78" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2210" y="415" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày dự kiến</text>
+<ellipse cx="135" cy="695" rx="68" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="135" y="700" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã KT</text>
+<ellipse cx="110" cy="770" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="110" y="775" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Thương hiệu</text>
+<ellipse cx="115" cy="845" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="115" y="850" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Mã số thuế</text>
+<ellipse cx="145" cy="920" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="145" y="925" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngành hàng</text>
+<ellipse cx="215" cy="990" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="215" y="995" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Email &amp; SĐT</text>
+<ellipse cx="965" cy="695" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="965" y="700" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã HĐ</text>
+<ellipse cx="1135" cy="675" rx="82" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1135" y="680" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày BĐ – KT</text>
+<ellipse cx="1300" cy="690" rx="78" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1300" y="695" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Chính sách giá</text>
+<ellipse cx="955" cy="915" rx="78" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="955" y="920" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tiền cọc giữ</text>
+<ellipse cx="1365" cy="915" rx="70" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1365" y="920" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Trạng thái</text>
+<ellipse cx="2215" cy="705" rx="70" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2215" y="710" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã gian</text>
+<ellipse cx="2245" cy="780" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2245" y="785" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Tầng / Khu</text>
+<ellipse cx="2240" cy="855" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2240" y="860" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Diện tích m²</text>
+<ellipse cx="2195" cy="930" rx="80" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2195" y="935" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Đơn giá / m²</text>
+<ellipse cx="135" cy="1185" rx="68" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="135" y="1190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã PT</text>
+<ellipse cx="115" cy="1265" rx="74" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="115" y="1270" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Ngày thu</text>
+<ellipse cx="135" cy="1345" rx="80" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="135" y="1350" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Mã tham chiếu</text>
+<ellipse cx="985" cy="1435" rx="76" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="985" y="1440" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã hóa đơn</text>
+<ellipse cx="1160" cy="1455" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1160" y="1460" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Kỳ phí</text>
+<ellipse cx="1335" cy="1435" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1335" y="1440" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Hạn thanh toán</text>
+<ellipse cx="995" cy="1185" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="995" y="1190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Thuế VAT</text>
+<ellipse cx="1380" cy="1185" rx="72" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="1380" y="1190" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Trạng thái</text>
+<ellipse cx="2210" cy="1205" rx="68" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2210" y="1210" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Mã CS</text>
+<ellipse cx="2240" cy="1280" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2240" y="1285" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Loại &amp; kỳ chốt</text>
+<ellipse cx="2235" cy="1355" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2235" y="1360" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Chỉ số điện</text>
+<ellipse cx="2180" cy="1430" rx="78" ry="23" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="2180" y="1435" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="">Chỉ số nước</text>
+<ellipse cx="420" cy="1510" rx="76" ry="22" fill="#3b73b9" stroke="#214b7d" stroke-width="1.7" filter="url(#sh)"/><text x="420" y="1515" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ffffff" style="font-style:italic;text-decoration:underline;">Tên PTTT</text>
+<ellipse cx="650" cy="95" rx="70" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="650" y="100" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="font-style:italic;text-decoration:underline;">Mã ĐK SK</text>
+<ellipse cx="855" cy="95" rx="70" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="855" y="100" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Ngày ĐK</text>
+<ellipse cx="1485" cy="715" rx="72" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="1485" y="720" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">DT thuê (m²)</text>
+<ellipse cx="1655" cy="715" rx="82" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="1655" y="720" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Giá thuê / tháng</text>
+<ellipse cx="985" cy="1055" rx="82" ry="23" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="985" y="1060" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Khoản phí &amp; ĐG</text>
+<ellipse cx="650" cy="1205" rx="74" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="650" y="1210" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="font-style:italic;text-decoration:underline;">Số PT – HĐ</text>
+<ellipse cx="830" cy="1205" rx="78" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="830" y="1210" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Số tiền phân bổ</text>
+<ellipse cx="2130" cy="1055" rx="76" ry="22" fill="#ffffff" stroke="#e08e36" stroke-width="2" filter="url(#sh)"/><text x="2130" y="1060" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b" style="">Ngày chốt</text>
+<polygon points="760,152.0 828.0,185 760,218.0 692.0,185" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="760" y="190" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Tham gia</text>
+<polygon points="360,610.0 423.0,640 360,670.0 297.0,640" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="360" y="645" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Đăng KM</text>
+<polygon points="755,595.0 818.0,625 755,655.0 692.0,625" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="755" y="630" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Gửi sự cố</text>
+<polygon points="1560,595.0 1623.0,625 1560,655.0 1497.0,625" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="630" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Tại gian</text>
+<polygon points="1960,585.0 2025.0,615 1960,645.0 1895.0,615" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1960" y="620" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Đăng ký</text>
+<polygon points="760,779.0 824.0,810 760,841.0 696.0,810" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="760" y="815" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Ký kết</text>
+<polygon points="1560,778.0 1628.0,810 1560,842.0 1492.0,810" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="815" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Thuê gian</text>
+<polygon points="360,1024.0 424.0,1055 360,1086.0 296.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="360" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Nộp tiền</text>
+<polygon points="1160,1024.0 1227.0,1055 1160,1086.0 1093.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1160" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Phát hành</text>
+<polygon points="1960,1024.0 2027.0,1055 1960,1086.0 1893.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1960" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Chốt kỳ</text>
+<polygon points="1560,1024.0 1627.0,1055 1560,1086.0 1493.0,1055" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="1060" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Thuộc HĐ</text>
+<polygon points="760,1268.0 830.0,1300 760,1332.0 690.0,1300" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="760" y="1305" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Phân bổ</text>
+<polygon points="1560,1269.0 1630.0,1300 1560,1331.0 1490.0,1300" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="1560" y="1305" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Tính phí</text>
+<polygon points="270,1372.0 332.0,1400 270,1428.0 208.0,1400" fill="#3b73b9" stroke="#214b7d" stroke-width="2" filter="url(#sh)"/><text x="270" y="1405" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#ffffff">Dùng PTTT</text>
+<rect x="260.0" y="161.0" width="200" height="48" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="191" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">KHÁCH THAM QUAN</text>
+<rect x="1077.5" y="161.0" width="165" height="48" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="191" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">SỰ KIỆN</text>
+<rect x="272.5" y="442.0" width="175" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="471" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">KHUYẾN MÃI</text>
+<rect x="1077.5" y="422.0" width="165" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="451" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">BẢO TRÌ</text>
+<rect x="1867.5" y="402.0" width="185" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1960" y="431" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">ĐƠN ĐĂNG KÝ</text>
+<rect x="272.5" y="785.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="816" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">KHÁCH THUÊ</text>
+<rect x="1072.5" y="785.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="816" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">HỢP ĐỒNG</text>
+<rect x="1872.5" y="785.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1960" y="816" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">GIAN HÀNG</text>
+<rect x="272.5" y="1275.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="360" y="1306" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">PHIẾU THU</text>
+<rect x="1072.5" y="1275.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1160" y="1306" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">HÓA ĐƠN</text>
+<rect x="1872.5" y="1275.0" width="175" height="50" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="1960" y="1306" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">CHỈ SỐ ĐN</text>
+<rect x="77.5" y="1472.0" width="205" height="46" rx="3" fill="#3b73b9" stroke="#214b7d" stroke-width="2.2" filter="url(#sh)"/><text x="180" y="1501" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">PHƯƠNG THỨC THU</text>
+<rect x="1675" y="1465" width="745" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="1693" y="1483" width="72" height="26" rx="2" fill="#3b73b9" stroke="#214b7d" stroke-width="1.5"/><text x="1729" y="1500" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">THỰC THỂ</text><polygon points="1820,1479 1860,1496 1820,1513 1780,1496" fill="#3b73b9" stroke="#214b7d" stroke-width="1.5"/><text x="1820" y="1500" text-anchor="middle" font-size="10.5" font-weight="700" font-style="italic" fill="#fff">Liên kết</text><ellipse cx="1935" cy="1496" rx="56" ry="16" fill="#3b73b9" stroke="#214b7d" stroke-width="1.5"/><text x="1935" y="1500" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" style="font-style:italic;text-decoration:underline;">Khóa chính</text><ellipse cx="2075" cy="1496" rx="68" ry="16" fill="#fff" stroke="#e08e36" stroke-width="1.8"/><text x="2075" y="1500" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Thuộc tính liên kết</text><text x="2161" y="1500" font-size="12" font-weight="600" fill="#334155">|| : Duy nhất (1)   |&lt; : Nhiều (n)</text><text x="1693" y="1538" font-size="12" fill="#475569">Ghi chú: 3 quan hệ nhiều–nhiều (n–n) trọng tâm có thuộc tính riêng: Tham gia (sự kiện), Thuê gian (đơn giá/DT lịch sử), Phân bổ (tiền thu từng hóa đơn).</text>
+</svg></div></section><section class="chapter page-break"><h1 class="ch-title">CHƯƠNG III — THIẾT KẾ CHI TIẾT (4 TẦNG DIP, CSDL 25 BẢNG 3NF, UML, SEQUENCE, STATE &amp; 4 GOF)</h1><h2>Bước III — Thiết kế Chi tiết (CSDL 3NF, UML, Package 3-Layer, Sequence/State &amp; GoF Patterns)</h2>
+<p><em>(Đối chiếu 1–1 không lệch Code ↔ Diagram theo Rubric MI4090 Mục 4.1–4.6)</em></p>
+<hr>
+<h3>1. Kiến trúc Phân tầng (Package Diagram 4 tầng chuẩn DIP)</h3>
+<div class="mermaid">
+flowchart LR
+    UI[&quot;frontend/index.html + api_client.js&quot;] --&gt; PRES[&quot;presentation (FastAPI + Composition Root)&quot;]
+    PRES --&gt; APP[&quot;application (BLL Services + AuthGuard + DTO)&quot;]
+    PRES --&gt; INFRA[&quot;infrastructure (SQLite DAL + UnitOfWork + Exporters + Config)&quot;]
+    APP --&gt; DOM[&quot;domain (Entities + Enums + Exceptions + Interfaces + GoF Patterns)&quot;]
+    INFRA --&gt; DOM
+</div>
+<ul><li><strong>Chiều phụ thuộc (DIP):</strong> <code>Domain</code> nằm ở trung tâm, <strong>không import</strong> <code>sqlite3</code>, <code>fastapi</code>, <code>openpyxl</code>, <code>reportlab</code>, <code>application</code>, hay <code>infrastructure</code>. <code>Application</code> chỉ phụ thuộc <code>Domain</code> (thông qua <code>ISpaceRepository</code>, <code>ILeaseRepository</code>, <code>IBillingRepository</code>, <code>IUnitOfWork</code>, <code>IClock</code>, <code>INotificationSubject</code>).</li><li><strong>Kiểm chứng tự động:</strong> <code>tests/test_architecture_audit.py</code> phân tích AST toàn bộ file <code>.py</code> trong <code>domain/</code> và <code>application/</code> để đảm bảo <strong>0 vi phạm import</strong> và <strong>0 phụ thuộc vòng</strong>.</li></ul>
+<hr>
+<h3>2. Thiết kế Cơ sở dữ liệu 3NF (25 bảng — <code>database/schema.sql</code>)</h3>
+<table><thead><tr><th>Nhóm</th><th>Bảng</th><th>Khóa chính (PK)</th><th>Khóa ngoại (FK) &amp; Ràng buộc chính</th></tr></thead><tbody><tr><td><strong>Hệ thống</strong></td><td><code>users</code></td><td><code>id</code></td><td><code>UNIQUE(username)</code>, <code>FK(tenant_id) → tenants</code>, <code>password_hash</code>, <code>salt</code> (PBKDF2), <code>CHECK(role IN ...)</code></td></tr><tr><td><strong>Hệ thống</strong></td><td><code>audit_logs</code></td><td><code>id</code> (AI)</td><td><code>created_at</code>, <code>role_name</code>, <code>message</code></td></tr><tr><td><strong>TV1</strong></td><td><code>tenants</code></td><td><code>id</code></td><td><code>UNIQUE(tax_code)</code>, <code>inactive IN (0,1)</code></td></tr><tr><td><strong>TV1</strong></td><td><code>spaces</code></td><td><code>id</code></td><td><code>CHECK(floor BETWEEN 1 AND 5)</code>, <code>CHECK(zone IN (&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;))</code>, <code>CHECK(area &gt; 0)</code>, <code>UNIQUE(map_key)</code></td></tr><tr><td><strong>TV1</strong></td><td><code>map_units</code></td><td><code>unit_key</code></td><td><code>FK(space_id) → spaces</code>, <code>UNIQUE(space_id)</code></td></tr><tr><td><strong>TV1</strong></td><td><code>leases</code></td><td><code>id</code></td><td><code>FK(tenant_id) → tenants</code>, <code>CHECK(start_date &lt;= end_date)</code>, <code>CHECK(status IN ...)</code></td></tr><tr><td><strong>TV1 (n–n)</strong></td><td><code>lease_items</code></td><td><code>(lease_id, space_id)</code></td><td><code>FK(lease_id) → leases ON DELETE CASCADE</code>, <code>FK(space_id) → spaces</code></td></tr><tr><td><strong>TV1</strong></td><td><code>lease_requests</code></td><td><code>id</code></td><td><code>FK(space_id) → spaces</code>, <code>FK(lease_id) → leases</code></td></tr><tr><td><strong>TV1</strong></td><td><code>renewal_requests</code></td><td><code>id</code></td><td><code>FK(lease_id) → leases</code>, <code>FK(tenant_id) → tenants</code></td></tr><tr><td><strong>TV2</strong></td><td><code>service_rates</code></td><td><code>id</code> (<code>=1</code>)</td><td><code>CHECK(tax_rate BETWEEN 0 AND 1)</code></td></tr><tr><td><strong>TV2 (Lookup)</strong></td><td><code>payment_methods</code></td><td><code>name</code></td><td><code>active IN (0,1)</code> <em>(Bảng danh mục duy nhất: 1/25 = 4% &lt;&lt; 40%)</em></td></tr><tr><td><strong>TV2 (Nối TV1)</strong></td><td><code>meter_readings</code></td><td><code>id</code></td><td><code>FK(lease_id) → leases</code>, <code>FK(space_id) → spaces</code>, <code>CHECK(e1 &gt;= e0 AND w1 &gt;= w0)</code></td></tr><tr><td><strong>TV2 (Nối TV1)</strong></td><td><code>invoices</code></td><td><code>id</code></td><td><code>FK(lease_id) → leases</code>, <code>FK(space_id) → spaces</code>, <code>FK(tenant_id) → tenants</code>, <code>CHECK(due_date &gt;= issued_date)</code></td></tr><tr><td><strong>TV2 (M-D)</strong></td><td><code>invoice_lines</code></td><td><code>(invoice_id, line_no)</code></td><td><code>FK(invoice_id) → invoices ON DELETE CASCADE</code></td></tr><tr><td><strong>TV2</strong></td><td><code>receipts</code></td><td><code>id</code></td><td><code>FK(tenant_id) → tenants</code>, <code>FK(method_name) → payment_methods</code></td></tr><tr><td><strong>TV2 (n–n)</strong></td><td><code>receipt_allocations</code></td><td><code>(receipt_id, invoice_id)</code></td><td><code>FK(receipt_id) → receipts ON DELETE CASCADE</code>, <code>FK(invoice_id) → invoices</code>, <code>CHECK(amount &gt; 0)</code></td></tr><tr><td><strong>TV2 (Nối TV1)</strong></td><td><code>payment_claims</code></td><td><code>id</code></td><td><code>FK(tenant_id) → tenants</code>, <code>FK(invoice_id) → invoices</code>, <code>FK(receipt_id) → receipts</code></td></tr><tr><td><strong>Vận hành</strong></td><td><code>maintenance_tickets</code>, <code>ticket_history</code>, <code>promotions</code>, <code>mall_events</code>, <code>event_registrations</code>, <code>visitor_feedback</code>, <code>mall_notices</code>, <code>inbox_notifications</code></td><td>Tương ứng</td><td>Đủ PK/FK/CHECK và <code>UNIQUE(event_id, email)</code></td></tr></tbody></table>
+<hr>
+<h3>3. Sơ đồ Lớp UML (≥ 20 lớp thực chất &amp; Đủ 6 quan hệ UML)</h3>
+<div class="mermaid">
+classDiagram
+    class IPricingStrategy {
+        &lt;&lt;interface&gt;&gt;
+        +code() str
+        +validate_term(start, end)
+        +compute_monthly_rent(space) int
+    }
+    class StandardPricingStrategy
+    class EarlyBirdPricingStrategy
+    class LongTermPricingStrategy
+    IPricingStrategy &lt;|.. StandardPricingStrategy : Realization
+    IPricingStrategy &lt;|.. EarlyBirdPricingStrategy : Realization
+    IPricingStrategy &lt;|.. LongTermPricingStrategy : Realization
+
+    class CommercialSubmission {
+        &lt;&lt;abstract&gt;&gt;
+        #_id: str
+        #_status: str
+        +can_withdraw()* bool
+        +withdraw(reason)*
+    }
+    class LeaseRequest {
+        -_space: str
+        +can_withdraw() bool
+        +decide(decision, reply)
+    }
+    class RenewalRequest {
+        -_lease: str
+        +can_withdraw() bool
+        +process(status, reply)
+    }
+    CommercialSubmission &lt;|-- LeaseRequest : Generalization
+    CommercialSubmission &lt;|-- RenewalRequest : Generalization
+
+    class Lease {
+        -_id: str
+        -_tenant: str
+        -_items: list~LeaseItem~
+        +items() tuple~LeaseItem~
+        +monthly_rent() int
+        +handover_open(date)
+        +settle_and_close(date) int
+    }
+    class LeaseItem {
+        -_space: str
+        -_area: float
+        -_rent: int
+    }
+    class Tenant {
+        -_id: str
+        -_tax: str
+    }
+    class Space {
+        -_id: str
+        -_floor: int
+        -_rate: int
+    }
+    Lease *-- LeaseItem : Composition
+    Tenant &quot;1&quot; o-- &quot;0..*&quot; Lease : Aggregation
+    LeaseItem --&gt; Space : Association
+
+    class Invoice {
+        -_id: str
+        -_lines: list~InvoiceLine~
+        +subtotal() int
+        +total_amount() int
+        +cancel(paid, reason)
+    }
+    class InvoiceLine
+    class Receipt {
+        -_allocations: list~ReceiptAllocation~
+        +reverse(reason, at)
+    }
+    class ReceiptAllocation
+    Invoice *-- InvoiceLine : Composition
+    Receipt *-- ReceiptAllocation : Composition
+    ReceiptAllocation --&gt; Invoice : Association
+
+    class LeasingService {
+        -_lease_repo: ILeaseRepository
+        -_billing_repo: IBillingRepository
+        -_pricing: PricingStrategyRegistry
+        +save_draft_lease(...)
+        +settle_and_close_lease(...)
+    }
+    class BillingService {
+        -_billing_repo: IBillingRepository
+        -_utility_strategy: IUtilityRateStrategy
+        +issue_invoice(...)
+        +create_receipt(...)
+    }
+    LeasingService ..&gt; IPricingStrategy : Dependency
+    LeasingService ..&gt; ILeaseState : Dependency
+    BillingService ..&gt; IUtilityRateStrategy : Dependency
+</div>
+<h4>Kiểm toán 6 quan hệ UML ↔ Code</h4>
+<ol><li><strong>Generalization (Kế thừa):</strong> <code>CommercialSubmission &lt;|-- LeaseRequest / RenewalRequest</code> (<code>entities_leasing.py</code>), <code>BaduException &lt;|-- DomainException &lt;|-- ValidationException / StateTransitionException / ConflictException</code> (<code>exceptions.py</code>).</li><li><strong>Realization (Hiện thực Interface):</strong> <code>StandardPricingStrategy</code>, <code>EarlyBirdPricingStrategy</code> thực thi <code>IPricingStrategy</code>; <code>SqliteLeaseRepository</code> thực thi <code>ILeaseRepository</code>; <code>ExcelReportExporter</code> thực thi <code>IReportExporter</code>.</li><li><strong>Composition (Hợp thành — xóa cha xóa con):</strong> <code>Lease <em>-- LeaseItem</code> (<code>ON DELETE CASCADE</code> ở <code>lease_items</code>), <code>Invoice </em>-- InvoiceLine</code> (<code>ON DELETE CASCADE</code>), <code>Receipt <em>-- ReceiptAllocation</code> (<code>ON DELETE CASCADE</code>), <code>MaintenanceTicket </em>-- TicketHistoryEntry</code>.</li><li><strong>Aggregation (Tập hợp):</strong> <code>Tenant o-- Lease</code>, <code>DomainEventBus o-- INotificationObserver</code> (Observer tồn tại độc lập với Bus).</li><li><strong>Association (Liên kết):</strong> <code>LeaseItem -&gt; Space</code>, <code>ReceiptAllocation -&gt; Invoice</code>, <code>MapUnit -&gt; Space</code>.</li><li><strong>Dependency (Phụ thuộc):</strong> <code>LeasingService ..&gt; IPricingStrategy / ILeaseState</code>, <code>ReportService ..&gt; ReportExporterFactory</code>.</li></ol>
+<hr>
+<h3>4. Sơ đồ Hành vi Động (Sequence &amp; State Machine có Guard)</h3>
+<h4>A. State Machine — Vòng đời Hợp đồng (<code>LeaseStateFactory</code>)</h4>
+<div class="mermaid">
+stateDiagram-v2
+    [*] --&gt; Draft
+    Draft --&gt; PendingApproval : submit [value &gt; 500M &amp; role in admin,lease]
+    Draft --&gt; Signed : sign [value &lt;= 500M &amp; !overlap]
+    PendingApproval --&gt; Approved : approve [role in admin,manager]
+    PendingApproval --&gt; Draft : return_to_draft [role in admin,manager]
+    Approved --&gt; Signed : sign [role in admin,lease &amp; !overlap]
+    Signed --&gt; Active : handover_open [deposit &gt;= 3*rent]
+    Active --&gt; Closing : handover_close [readings ok]
+    Closing --&gt; Closed : settle [debt == 0 &amp; all_months_billed &amp; role in admin,manager]
+    Draft --&gt; Cancelled : cancel [deposit == 0]
+    Signed --&gt; Cancelled : cancel [deposit == 0]
+</div>
+<h4>B. Sequence Diagram — Thu tiền đa hóa đơn &amp; ACID Rollback (<code>BillingService.create_receipt</code>)</h4>
+<div class="mermaid">
+sequenceDiagram
+    actor KếToán
+    participant API as api_app.create_receipt
+    participant BLL as BillingService
+    participant Guard as AuthGuard
+    participant UoW as SqliteUnitOfWork
+    participant Repo as SqliteBillingRepository
+
+    KếToán-&gt;&gt;API: POST /api/receipts (token, alloc[])
+    API-&gt;&gt;BLL: create_receipt(actor, tenant, method, allocs)
+    BLL-&gt;&gt;Guard: require_staff_module(actor, &quot;payments&quot;)
+    BLL-&gt;&gt;UoW: __enter__() [BEGIN IMMEDIATE]
+    loop Từng hóa đơn phân bổ
+        BLL-&gt;&gt;Repo: get_invoice(inv_id)
+        alt amt &lt;= 0 hoặc amt &gt; debt hoặc locked
+            BLL--&gt;&gt;API: raise ValidationException -&gt; UoW.rollback()
+        end
+    end
+    BLL-&gt;&gt;Repo: save_receipt(receipt)
+    loop Cập nhật trạng thái từng hóa đơn
+        BLL-&gt;&gt;Repo: save_invoice(inv)
+    end
+    alt Lỗi giữa chừng (Fault Injection)
+        UoW-&gt;&gt;UoW: __exit__() -&gt; ROLLBACK
+    else Thành công
+        BLL-&gt;&gt;UoW: commit() -&gt; COMMIT
+    end
+</div>
+<h4>C. Sequence Diagram — Quyết toán Liên phân hệ TV1 ↔ TV2 (<code>LeasingService.settle_and_close_lease</code>)</h4>
+<div class="mermaid">
+sequenceDiagram
+    actor GiámĐốc
+    participant BLL1 as LeasingService [TV1]
+    participant Repo2 as IBillingRepository [TV2]
+    participant RepoM as IMeterRepository [TV2]
+    participant UoW as SqliteUnitOfWork
+
+    GiámĐốc-&gt;&gt;BLL1: settle_and_close_lease(actor, lease_id)
+    BLL1-&gt;&gt;UoW: BEGIN IMMEDIATE
+    BLL1-&gt;&gt;Repo2: list_invoices() + list_receipts() + list_claims()
+    BLL1-&gt;&gt;RepoM: list_readings()
+    alt Thiếu hóa đơn tháng OR còn công nợ &gt; 0 OR thiếu chỉ số CLOSE
+        BLL1--&gt;&gt;GiámĐốc: raise ConflictException -&gt; ROLLBACK
+    else Đủ điều kiện
+        BLL1-&gt;&gt;BLL1: lease.settle_and_close() [refund = deposit, deposit = 0]
+        loop Khóa hóa đơn kỳ thuê
+            BLL1-&gt;&gt;Repo2: save_invoice(inv.lock())
+        end
+        BLL1-&gt;&gt;UoW: COMMIT
+    end
+</div>
+<hr>
+<h3>5. Tổng hợp 4 Mẫu Design Pattern GoF &amp; Điểm mở rộng Live OCP</h3>
+<table><thead><tr><th>Nhóm GoF</th><th>Mẫu Pattern</th><th>Các Role trong Code</th><th>Code Smell giải quyết</th><th>Điểm mở rộng Live OCP (0 sửa lớp cũ)</th></tr></thead><tbody><tr><td><strong>Behavioral</strong></td><td><strong>Strategy</strong></td><td><code>IPricingStrategy</code> (<code>pricing_strategy.py</code>), <code>Standard/EarlyBird/LongTermPricingStrategy</code>, Context: <code>LeasingService</code></td><td>Tránh <code>if/elif</code> tính chiết khấu &amp; kiểm tra điều kiện thời hạn rải rác trong Service.</td><td>Tạo lớp <code>HolidayDiscountStrategy(IPricingStrategy)</code> + gọi <code>registry.register(&quot;holiday&quot;, ...)</code> tại <code>composition_root.py</code>.</td></tr><tr><td><strong>Behavioral</strong></td><td><strong>State</strong></td><td><code>ILeaseState</code> (<code>lease_state.py</code>), <code>DraftState..CancelledState</code>, Context: <code>Lease</code></td><td>Tránh <code>switch/if</code> khổng lồ kiểm tra chuyển trạng thái và phân quyền duyệt/ký.</td><td>Thêm ConcreteState mới hoặc mở rộng Guard transition mà không sửa nhánh trạng thái khác.</td></tr><tr><td><strong>Behavioral</strong></td><td><strong>Observer</strong></td><td><code>INotificationSubject</code> (<code>DomainEventBus</code>), <code>INotificationObserver</code> (<code>AuditLogObserver</code>, <code>SpyNotificationObserver</code>)</td><td>Tách rời logic nghiệp vụ TV1/TV2 khỏi ghi nhật ký &amp; thông báo (0 Circular Dependency).</td><td>Gắn thêm <code>EmailAlertObserver(INotificationObserver)</code> qua <code>event_bus.attach(...)</code>.</td></tr><tr><td><strong>Creational</strong></td><td><strong>Factory Method</strong></td><td><code>ReportExporterFactory</code> (<code>report_exporter_factory.py</code>), Product: <code>IReportExporter</code> (<code>Excel</code>, <code>Pdf</code>, <code>Csv</code>)</td><td>Tránh phụ thuộc trực tiếp <code>openpyxl</code>/<code>reportlab</code> trong <code>ReportService</code>.</td><td>Tạo <code>HtmlReportExporter(IReportExporter)</code> + <code>exporter_factory.register(&quot;html&quot;, ...)</code> trong <code>composition_root.py</code>.</td></tr></tbody></table></section><section class="chapter page-break"><h1 class="ch-title">CHƯƠNG IV — KIỂM THỬ TỰ ĐỘNG, MA TRẬN TRUY VẾT &amp; ĐÁP ÁN TÍNH TAY (43/43 PASS)</h1><h2>Bước V — Kiểm thử, Ma trận Truy vết &amp; Đáp án Tính tay</h2>
+<p><em>(Theo Rubric MI4090 Mục 5.1–5.3 &amp; Kịch bản kiểm định sống)</em></p>
+<hr>
+<h3>1. Kết quả Chạy Kiểm thử Tự động</h3>
+<ul><li><strong>Lệnh chạy:</strong> <code>python run_tests.py</code></li><li><strong>Tổng số test:</strong> <strong>43 tests</strong> (<code>PASS 43/43</code>):</li><li><strong>26 Unit Tests</strong> (0 DB — <code>15</code> Domain/Pattern + <code>11</code> Service Mock qua <code>Fake*Repository</code>, <code>FakeClock</code>, <code>FakeUnitOfWork</code>, <code>SpyNotificationObserver</code>).</li><li><strong>10 Integration Tests</strong> trên SQLite 3NF thật (<code>:memory:</code> khởi tạo từ <code>database/schema.sql</code>, gồm <code>2</code> ca Fault-Injection Rollback xuyên phân hệ, <code>2</code> ca RBAC 3+ vai trò, đối chứng tính tay <code>BC1..BC5</code>, xuất Excel/PDF có <code>Ngày xuất</code> &amp; <code>Tổng cộng</code>, và kiểm tra nạp trực tiếp <code>seed.sql</code>).</li><li><strong>2 Architecture Audit Tests</strong> (phân tích AST <code>domain/</code> và <code>application/</code> chứng minh 0 <code>sqlite3</code>/<code>fastapi</code>).</li><li><strong>5 Presentation API &amp; Serializer Tests</strong> (<code>test_api_routes.py</code>, gồm kiểm tra lưu bền vững xuống file SQLite sau khi khởi tạo lại container, đánh dấu đã đọc thông báo, bắt lỗi <code>400 ValidationException</code> trên payload số không hợp lệ tại 10 API, và xuất đủ 15 tổ hợp <code>BC1..BC5 × xlsx/pdf/csv</code>).</li></ul>
+<hr>
+<h3>2. Ma trận Truy vết (<code>Rule ↔ TC-ID ↔ Mã nguồn</code>)</h3>
+<table><thead><tr><th>TC-ID</th><th>Loại Test</th><th>Quy tắc / Kỹ thuật</th><th>Tệp &amp; Phương thức kiểm thử</th><th>Đối tượng được kiểm chứng</th></tr></thead><tbody><tr><td><strong>UT-01..03</strong></td><td>Unit (EP/BVA/Inv)</td><td>Diện tích &gt; 0, MST 10–13 số, <code>Lease.items</code> bất biến <code>tuple</code></td><td><code>test_unit_domain_and_patterns.py</code> (<code>test_01..03</code>)</td><td><code>Space</code>, <code>Tenant</code>, <code>Lease</code></td></tr><tr><td><strong>UT-04..06</strong></td><td>Unit (Strategy/OCP)</td><td>Biên 12 tháng (<code>EarlyBird -10%</code>), &gt;36 tháng (<code>LongTerm -15%</code>), mở rộng OCP</td><td><code>test_unit_domain_and_patterns.py</code> (<code>test_04..06</code>)</td><td><code>PricingStrategyRegistry</code></td></tr><tr><td><strong>UT-07</strong></td><td>Unit (Strategy)</td><td>Điện bậc thang (<code>150 kWh</code> = <code>100<em>2000 + 50</em>2500</code>) + Nước + Phí chung</td><td><code>test_unit_domain_and_patterns.py</code> (<code>test_07</code>)</td><td><code>TieredElectricRateStrategy</code></td></tr><tr><td><strong>UT-08..10</strong></td><td>Unit (State/Inv)</td><td>State Guard duyệt &gt;500M, cấm hủy HĐ đã thu tiền, cấm phân bổ trùng</td><td><code>test_unit_domain_and_patterns.py</code> (<code>test_08..10</code>)</td><td><code>LeaseStateFactory</code>, <code>Invoice</code>, <code>Receipt</code></td></tr><tr><td><strong>UT-11..14</strong></td><td>Unit (Observer/Factory/LSP)</td><td><code>DomainEventBus</code>, <code>ReportExporterFactory</code>, đa hình <code>CommercialSubmission</code>, sync <code>PartialPaid/Paid</code></td><td><code>test_unit_domain_and_patterns.py</code> (<code>test_11..14</code>)</td><td><code>DomainEventBus</code>, <code>ReportExporterFactory</code>, <code>LeaseRequest</code>, <code>RenewalRequest</code></td></tr><tr><td><strong>SM-01..03</strong></td><td>Unit Mock (TV1)</td><td>Chống trùng lịch, chặn bàn giao thiếu cọc, chặn quyết toán khi Mock TV2 còn nợ</td><td><code>test_unit_services_mock.py</code> (<code>test_01..03</code>)</td><td><code>LeasingService</code></td></tr><tr><td><strong>SM-04..06</strong></td><td>Unit Mock (TV2)</td><td>Hóa đơn <code>12.567.500 đ</code> khớp tính tay, cấm trùng hóa đơn kỳ, cấm thu vượt nợ</td><td><code>test_unit_services_mock.py</code> (<code>test_04..06</code>)</td><td><code>BillingService</code></td></tr><tr><td><strong>SM-07..09</strong></td><td>Unit Mock (RBAC/Ops)</td><td>Chặn <code>bill</code> duyệt HĐ, bảo trì 7 bước + làm lại, PBKDF2-SHA256 hash</td><td><code>test_unit_services_mock.py</code> (<code>test_07..09</code>)</td><td><code>AuthGuard</code>, <code>OperationsService</code>, <code>PasswordHasher</code></td></tr><tr><td><strong>IT-01..02</strong></td><td>Integration (SQLite)</td><td>Seed &gt; 120 dòng đủ 3 kỳ; luồng E2E từ Draft → Closed hoàn cọc <code>16.500.000 đ</code></td><td><code>test_integration_sqlite.py</code> (<code>test_01..02</code>)</td><td><code>LeasingService</code> ↔ <code>BillingService</code> ↔ SQLite</td></tr><tr><td><strong>IT-03</strong></td><td>Integration (<strong>Rollback</strong>)</td><td>Tiêm lỗi <code>RuntimeError</code> vào <code>save_invoice</code> giữa giao dịch thu tiền → <code>ROLLBACK</code> sạch</td><td><code>test_integration_sqlite.py</code> (<code>test_03</code>)</td><td><code>SqliteUnitOfWork</code></td></tr><tr><td><strong>IT-04..05</strong></td><td>Integration (Báo cáo)</td><td><code>BC1..BC5</code> khớp đáp án tính tay và <strong>loại bỏ hóa đơn <code>Cancelled</code></strong> (<code>INVH700</code>)</td><td><code>test_integration_sqlite.py</code> (<code>test_04..05</code>)</td><td><code>ReportService</code></td></tr><tr><td><strong>IT-06..08</strong></td><td>Integration (RBAC/Export/Auth)</td><td>Chặn sai quyền tại BLL, xuất <code>.xlsx</code> + <code>.pdf</code> tiếng Việt chuẩn, kiểm PBKDF2 login</td><td><code>test_integration_sqlite.py</code> (<code>test_06..08</code>)</td><td><code>ReportService</code>, <code>Excel/PdfExporter</code>, <code>AuthService</code></td></tr><tr><td><strong>ARCH-01..02</strong></td><td>AST Audit</td><td>Quét <code>import</code> chứng minh 0 <code>sqlite3</code>/<code>fastapi</code> trong <code>domain/</code> &amp; <code>application/</code></td><td><code>test_architecture_audit.py</code></td><td>Clean 3-Layer + DIP</td></tr></tbody></table>
+<hr>
+<h3>3. Bảng Đáp án Tính tay Đối chứng (Phục vụ Vấn đáp Báo cáo)</h3>
+<h4>A. Đáp án tính tay Hóa đơn <code>HD001</code> (100 m², thuê <code>10.000.000 đ/tháng</code>, 150 kWh, 5 m³ nước)</h4>
+<ul><li>Tiền thuê (30/30 ngày): <code>10.000.000 đ</code></li><li>Điện bậc 1 (<code>0–100 kWh</code>): <code>100 × 2.000 = 200.000 đ</code></li><li>Điện bậc 2 (<code>50 kWh</code> vượt ngưỡng): <code>50 × 2.500 = 125.000 đ</code></li><li>Nước: <code>5 × 20.000 = 100.000 đ</code></li><li>Phí chung: <code>100 m² × 10.000 = 1.000.000 đ</code></li><li><strong>Trước VAT:</strong> <code>11.425.000 đ</code> → <strong>VAT 10%:</strong> <code>1.142.500 đ</code> → <strong>Tổng thanh toán:</strong> <strong><code>12.567.500 đ</code></strong> <em>(Khớp <code>SM-04</code>!)</em>.</li></ul>
+<h4>B. Đáp án tính tay Khách thuê lịch sử <code>KHIST7</code> trên <code>BC4</code> &amp; <code>BC5</code> (Gian <code>A105</code>, 45 m², thuê <code>4.950.000 đ/tháng</code>)</h4>
+<ul><li><code>INVH701</code> (phát hành <code>2026-09-30</code>, 50 kWh, 2 m³, thu ngày <code>2026-10-05</code>):</li><li>Trước VAT: <code>4.950.000 + 100.000 + 40.000 + 450.000 = 5.540.000 đ</code></li><li>VAT 10%: <code>554.000 đ</code> → Tổng: <strong><code>6.094.000 đ</code></strong></li><li><code>INVH702</code> (phát hành <code>2026-10-31</code>, 50 kWh, 4 m³, thu ngày <code>2026-11-05</code>):</li><li>Trước VAT: <code>4.950.000 + 100.000 + 80.000 + 450.000 = 5.580.000 đ</code></li><li>VAT 10%: <code>558.000 đ</code> → Tổng: <strong><code>6.138.000 đ</code></strong></li><li><code>INVH700</code> (<code>Cancelled</code>): <strong>BỊ LOẠI</strong> khỏi <code>BC4</code> và <code>BC5</code>.</li><li>Kết quả <code>BC5</code> lọc <code>2026-09-01</code> → <code>2026-10-31</code> cho <code>KHIST7</code>:</li><li>Tháng <code>2026-09</code>: <code>[5.540.000, 554.000, 6.094.000, 0]</code> (vì thu tiền ngày <code>05/10</code>!)</li><li>Tháng <code>2026-10</code>: <code>[5.580.000, 558.000, 6.138.000, 6.094.000]</code> <em>(Khớp <code>IT-04</code>!)</em>.</li></ul>
+<hr>
+<h3>4. Hướng dẫn Thử nghiệm Sống tại Buổi Vấn đáp (Live Probes)</h3>
+<ol><li><strong>Live OCP (2–3 phút, tắt AI, 0 sửa lớp cũ):</strong></li><li><em>Kịch bản A (Strategy):</em> Tạo lớp <code>Vip25PricingStrategy(IPricingStrategy)</code> giảm 25% và đăng ký <code>registry.register(&quot;vip25&quot;, ...)</code> trong <code>composition_root.py</code> — không sửa dòng nào trong <code>Lease</code> hay <code>LeasingService</code>.</li><li><em>Kịch bản B (Factory Method):</em> Tạo lớp <code>HtmlReportExporter(IReportExporter)</code> và đăng ký <code>exporter_factory.register(&quot;html&quot;, ...)</code> — không sửa <code>ReportService</code>.</li><li><strong>Live Fault-Injection &amp; Debug Call Stack:</strong></li><li>Thử sửa <code>&gt;=</code> thành <code>&gt;</code> tại <code>EarlyBirdPricingStrategy</code> (<code>pricing_strategy.py</code>), chạy <code>python run_tests.py</code> → <code>test_04_early_bird_strategy...</code> chuyển <strong>FAIL đỏ</strong> ngay lập tức; đặt Breakpoint tại <code>BillingService.create_receipt</code> để đối chiếu Call Stack: <code>api_app → BillingService → AuthGuard → SqliteUnitOfWork → SqliteBillingRepository</code>.</li></ol></section><section class="chapter page-break"><h1 class="ch-title">CHƯƠNG V — HƯỚNG DẪN VẤN ĐÁP SÔNG (B→A, Δ, W, LIVE OCP &amp; DEBUGGER)</h1><h2>Hướng dẫn Vấn đáp Sống — Đối chiếu A ↔ B, Nhiễu loạn (Δ), Đánh đổi (W), Live OCP &amp; Debug (MI4090)</h2>
+<p>Tài liệu ôn tập nhanh phục vụ <strong>Trục II (6.00 điểm / 60%)</strong> theo đúng Ngân hàng phép thử Phần V của Phiếu đánh giá <code>MI4090</code>.</p>
+<hr>
+<h3>1. Đối chiếu Ngược <code>B → A</code> (Đọc từ Giao diện/Code về Nghiệp vụ, không nhìn comment)</h3>
+<table><thead><tr><th>Điểm chạm trên Web UI (<code>frontend/index.html</code>)</th><th>Biểu mẫu khảo sát (<code>docs/01</code>)</th><th>Nút BFD</th><th>Bảng 3NF &amp; Lớp Entity/Service</th><th>Giải trình nghiệp vụ cốt lõi</th></tr></thead><tbody><tr><td>Cột <code>Tiền thuê/tháng</code> trong Hợp đồng (<code>leases</code>)</td><td><code>BM02</code></td><td><code>F1.3.2</code></td><td><code>lease_items.monthly_rent_snapshot</code> (<code>LeaseItem</code>)</td><td>Lưu <strong>snapshot giá thỏa thuận lúc ký</strong>; khi BQL sửa <code>spaces.rate</code> ở năm sau, hợp đồng cũ vẫn giữ đúng tiền thuê &amp; tiền cọc đã cam kết.</td></tr><tr><td>Chi tiết dòng tiền trên Hóa đơn (<code>invoices</code>)</td><td><code>BM05</code></td><td><code>F1.4.2</code></td><td><code>invoice_lines(description, quantity, unit_price)</code> (<code>InvoiceLine</code>)</td><td>Lưu <strong>đơn giá điện/nước/phí chung lúc phát hành</strong>; chỉnh <code>service_rates</code> không làm sai số hóa đơn kỳ trước.</td></tr><tr><td>Phân bổ 1 Phiếu thu cho nhiều Hóa đơn (<code>payments</code>)</td><td><code>BM06</code></td><td><code>F1.4.3</code></td><td><code>receipt_allocations(receipt_id, invoice_id, amount)</code> (<code>ReceiptAllocation</code>)</td><td>Quan hệ <code>n–n</code> có thuộc tính <code>amount</code>: 1 phiếu thu trả góp nhiều hóa đơn cùng khách; 1 hóa đơn có thể thu làm nhiều lần (<code>PartialPaid</code> → <code>Paid</code>).</td></tr><tr><td>Nút <code>Quyết toán &amp; đóng</code> ở <code>handover</code></td><td><code>BM03</code></td><td><code>F1.3.3</code></td><td><code>LeasingService.settle_and_close_lease()</code></td><td>Luồng <strong>liên phân hệ TV1 ↔ TV2</strong>: kiểm tra qua <code>IBillingRepository</code> &amp; <code>IMeterRepository</code> bảo đảm đủ chỉ số <code>CLOSE</code>, đủ hóa đơn mọi tháng, <code>debt == 0</code> mới hoàn cọc và khóa hóa đơn.</td></tr></tbody></table>
+<hr>
+<h3>2. Câu hỏi Nhiễu loạn (<code>Δ</code>) — Thay đổi Yêu cầu tại Chỗ</h3>
+<ol><li><strong><code>Δ1</code>: Bỏ kiểm tra trên Giao diện, gọi thẳng <code>LeasingService.change_lease_status(actor, &quot;HD1&quot;, &quot;Approved&quot;)</code> với tài khoản Kế toán (<code>bill</code>) có qua không?</strong></li><li><strong>Trả lời:</strong> <strong>Bị chặn 100%</strong>. Đầu <code>change_lease_status</code> gọi <code>AuthGuard.require_staff_module(actor, &quot;leases&quot;)</code> (và <code>LeaseStateFactory</code> ở <code>PendingApprovalState.approve()</code> chặn chỉ <code>admin</code>/<code>manager</code>), ném <code>UnauthorizedRoleException</code> (<code>HTTP 403</code>). <em>Minh chứng:</em> <code>test_07_rbac_blocks_billing_role_from_approving_lease_directly</code>.</li><li><strong><code>Δ2</code>: Nếu chuyển <code>tenants → leases</code> hoặc <code>leases → spaces</code> từ <code>n–n</code> về <code>1–n</code>, hay mở public <code>Lease._items</code> thành <code>list</code> công khai sẽ hỏng gì?</strong></li><li>Mở <code>Lease._items</code> (hiện đang trả về <code>tuple(self._items)</code> ở <code>entities_leasing.py</code>) cho phép code ngoài <code>.append()</code> trực tiếp làm lệch <code>monthly_rent()</code>, <code>deposit &gt;= 3*rent</code> và bỏ qua kiểm tra trùng lịch <code>_has_lease_overlap()</code>.</li><li>Bỏ bảng nối <code>lease_items</code> (<code>n–n</code>) về <code>1–n</code> làm 1 hợp đồng chỉ thuê được tối đa 1 gian, không thuê gộp nhiều ô F&amp;B/chủ lực được và mất nơi lưu <code>area_snapshot</code>, <code>monthly_rent_snapshot</code>.</li><li><strong><code>Δ3</code>: Đổi CSDL từ SQLite sang PostgreSQL hoặc In-Memory Test thì sửa những tệp nào?</strong></li><li><strong>0 dòng sửa</strong> trong <code>domain/</code> và <code>application/</code>. Chỉ viết <code>Postgres*Repository</code> triển khai các Interface trong <code>domain/interfaces.py</code> và đổi đăng ký trong <strong><code>src/badu_mall/presentation/composition_root.py</code></strong>.</li></ol>
+<hr>
+<h3>3. Phản biện Đánh đổi (<code>W — Why not Y?</code>)</h3>
+<ol><li><strong>Vì sao tách 4 tầng + Interface thay vì viết SQL thẳng trong FastAPI / HTML?</strong></li><li>Nếu viết SQL trong endpoint/form: không thể chạy <code>26 Unit Tests</code> độc lập trong <code>&lt; 0.1s</code> khi tắt DB; nhân bản công thức tính điện bậc thang / tiền thuê lẻ ngày ở nhiều nơi; thay đổi schema hay chuyển báo cáo sang CSV/PDF làm vỡ giao diện.</li><li><strong>Nêu ≥ 2 nhược điểm thực tế của 4 mẫu GoF đang dùng:</strong></li><li><strong>Strategy &amp; Factory (<code>PricingStrategyRegistry</code>, <code>ReportExporterFactory</code>):</strong> tăng số lượng file/lớp cho các biến thể nhỏ; với bài toán chỉ có 1–2 nhánh cố định hiếm thay đổi thì gây Over-engineering.</li><li><strong>State (<code>ILeaseState</code>):</strong> mỗi trạng thái cần 1 class (<code>DraftState..CancelledState</code>), khi cần thêm luật chuyển trạng thái cắt ngang nhiều trạng thái phải chỉnh nhiều state class hoặc thêm base method chung.</li><li><strong>Observer (<code>DomainEventBus</code>):</strong> khó theo dõi tuần tự thực thi trực tiếp trên Stack Trace khi có nhiều Observer; dễ rò rỉ bộ nhớ nếu gắn listener vòng đời ngắn mà quên <code>detach()</code>.</li></ol>
+<hr>
+<h3>4. Kịch bản Thực hành Sống Tắt AI (Live OCP 2–5 phút &amp; Fault-Injection)</h3>
+<h4>Kịch bản Live OCP 1 — Thêm chiến lược giá mới (0 sửa code cũ)</h4>
+<ol><li>Mở <code>src/badu_mall/domain/patterns/pricing_strategy.py</code>, thêm class:</li></ol>
+<pre><code>   class Holiday20PricingStrategy(IPricingStrategy):
+       def code(self) -&gt; str: return &quot;holiday20&quot;
+       def validate_term(self, start_date: str, end_date: str) -&gt; None:
+           require_date_range(start_date, end_date)
+       def compute_monthly_rent(self, space: Space) -&gt; int:
+           return round(space.base_monthly_rent() * 0.80)</code></pre>
+<ol><li>Mở <code>src/badu_mall/presentation/composition_root.py</code>, đăng ký <code>pricing_registry.register(&quot;holiday20&quot;, Holiday20PricingStrategy())</code> (thực tế đã được kiểm chứng sẵn bằng <code>test_06_pricing_registry_ocp_extension_without_modifying_existing_code</code>).</li></ol>
+<h4>Kịch bản Live OCP 2 — Thêm định dạng xuất báo cáo mới (0 sửa <code>ReportService</code>)</h4>
+<ol><li>Thêm <code>MarkdownReportExporter(IReportExporter)</code> vào <code>src/badu_mall/infrastructure/exporters.py</code>.</li><li>Đăng ký <code>exporter_factory.register(&quot;md&quot;, MarkdownReportExporter)</code> tại <code>composition_root.py</code>. <code>ReportService.export_report()</code> tự động hỗ trợ <code>&quot;md&quot;</code> mà không sửa 1 dòng nào!</li></ol>
+<h4>Kịch bản Live Fault-Injection &amp; Debug Call Stack (VS Code Breakpoint)</h4>
+<ol><li><strong>Tiêm lỗi Logic:</strong> Mở <code>src/badu_mall/domain/patterns/pricing_strategy.py</code>, đổi <code>months &gt; 12</code> thành <code>months &gt; 13</code> trong <code>EarlyBirdPricingStrategy.validate_term()</code>. Chạy <code>python run_tests.py</code> → <code>test_04_early_bird_strategy_boundary_12_months_valid_vs_13_months_rejected</code> <strong>FAIL ngay lập tức</strong>.</li><li><strong>Tiêm lỗi Rollback:</strong> Đặt Breakpoint tại <code>src/badu_mall/application/billing_service.py</code> trong <code>create_receipt()</code> hoặc <code>tests/test_integration_sqlite.py</code> (<code>test_03_fault_injection_acid_rollback_leaves_sqlite_clean</code>) để xem Call Stack đi qua đúng thứ tự:</li></ol>
+<p><code>api_app.create_receipt()</code> → <code>BillingService.create_receipt()</code> → <code>AuthGuard.require_staff_module()</code> → <code>SqliteUnitOfWork.__enter__()</code> (<code>BEGIN IMMEDIATE</code>) → <code>SqliteBillingRepository.save_receipt()</code> → <code>SqliteUnitOfWork.__exit__()</code> (<code>ROLLBACK</code> khi ném lỗi).</p></section><section class="chapter page-break"><h1 class="ch-title">PHỤ LỤC — QUY CHUẨN LẬP TRÌNH &amp; ÁNH XẠ CHUẨN HUONGDANXDHTTTQL</h1><h2>Quy chuẩn Lập trình &amp; Kiến trúc 4 Tầng (Coding Conventions — BaDu Mall V9.5)</h2>
+<p>Tài liệu quy chuẩn đồng bộ cho hệ thống <strong>BaDu Mall Management System V9.5</strong> (<strong>Python 3.11+ · OOP 4 tầng chuẩn DIP · FastAPI REST · SQLite 3NF · HTML5/JS</strong>).</p>
+<hr>
+<h3>1. Kiến trúc Phân tầng &amp; Quy tắc Tham chiếu 1 chiều (DIP)</h3>
+<pre><code>  frontend/index.html + api_client.js (HTML5/CSS3/ES6)
+           │  HTTP / JSON + X-Auth-Token
+           ▼
+  src/badu_mall/presentation/   (api_app.py, composition_root.py, state_serializer.py)
+           │                          │
+           ▼                          ▼
+  src/badu_mall/application/    src/badu_mall/infrastructure/
+  (Services, AuthGuard, DTO)    (Sqlite*Repository, UnitOfWork, Exporters, Config)
+           │                          │
+           └──────────▶  src/badu_mall/domain/  ◀──────────┘
+                         (Entities, Value Objects, Enums, Exceptions, Interfaces ABC, 4 GoF Patterns)</code></pre>
+<h4>Quy tắc bắt buộc (Kiểm chứng tự động qua AST <code>tests/test_architecture_audit.py</code>)</h4>
+<ol><li><strong><code>domain/</code> (Lõi nghiệp vụ thuần túy):</strong></li><li>Tuyệt đối <strong>không import</strong> <code>sqlite3</code>, <code>fastapi</code>, <code>openpyxl</code>, <code>reportlab</code>, <code>application</code>, hay <code>infrastructure</code>.</li><li>Mọi thực thể (<code>Space</code>, <code>Tenant</code>, <code>Lease</code>, <code>Invoice</code>, <code>Receipt</code>, <code>MaintenanceTicket</code>,...) bảo vệ bất biến qua thuộc tính private <code>_field</code>, <code>@property</code> read-only, trả về <code>tuple</code> thay cho <code>list</code> nội bộ (tránh Anemic Domain Model).</li><li><strong><code>application/</code> (Tầng Dịch vụ BLL &amp; Bảo mật):</strong></li><li>Giao tiếp <strong>100% qua Interfaces (<code>ABC</code>)</strong> trong <code>domain/interfaces.py</code> (<code>ISpaceRepository</code>, <code>ILeaseRepository</code>, <code>IBillingRepository</code>, <code>IUserRepository</code>, <code>IOperationsRepository</code>, <code>IUnitOfWork</code>, <code>IClock</code>, <code>INotificationSubject</code>, <code>IPricingStrategyRegistry</code>, <code>IReportExporterFactory</code>, <code>IPasswordHasher</code>), tiêm qua <strong>Constructor Injection</strong> tại <code>presentation/composition_root.py</code>.</li><li>Tuyệt đối <strong>không</strong> khởi tạo cứng <code>Sqlite*Repository</code> trong <code>application/</code> và <strong>không</strong> gọi <code>sqlite3</code>/<code>fastapi</code>.</li><li>Phân quyền RBAC (<code>AuthGuard</code>) thực thi trực tiếp đầu mỗi hàm Service.</li><li><strong><code>infrastructure/</code> (CSDL SQLite 3NF &amp; Xuất tệp):</strong></li><li><strong>100% Parameterized SQL</strong> (<code>?</code>), bật <code>PRAGMA foreign_keys = ON;</code>.</li><li>Mọi giao dịch ghi đa bảng chạy bên trong <code>with self._uow:</code> (<code>SqliteUnitOfWork</code>: <code>BEGIN IMMEDIATE</code> → <code>COMMIT</code> / <code>ROLLBACK</code>).</li><li>Toàn bộ cấu hình (đường dẫn DB, host/port, số vòng PBKDF2, ngưỡng duyệt, tiền cọc) đọc từ <code>config/appsettings.json</code> (kèm <code>config/appsettings.sample.json</code>), không hard-code.</li><li><strong><code>presentation/</code> &amp; <code>frontend/</code> (Giao diện &amp; REST Adapter mỏng):</strong></li><li>Adapter chỉ parse/validate kiểu đầu vào (<code>_parse_int</code>, <code>_parse_float</code>), chuyển đổi <code>BaduException</code> → HTTP status đa hình (<code>exc.http_status</code>: <code>400</code>, <code>403</code>, <code>404</code>, <code>409</code>, <code>500</code>), không chứa logic nghiệp vụ hay SQL.</li><li>Validation <strong>2 lớp</strong>: Lớp 1 trên trình duyệt (<code>index.html</code>/<code>api_client.js</code>) báo lỗi cạnh ô nhập liệu (<code>aria-invalid=&quot;true&quot;</code>) + Lớp 2 tại <code>domain/</code> &amp; <code>application/</code> ném <code>CustomException</code>.</li></ol>
+<hr>
+<h3>2. Quy ước Đặt tên &amp; Ánh xạ Chuẩn <code>HuongdanXDHTTTQL</code></h3>
+<table><thead><tr><th>Đối tượng trong Python / Web</th><th>Quy tắc đặt tên</th><th>Ví dụ thực tế</th><th>Ánh xạ chuẩn Form <code>HuongdanXDHTTTQL</code></th></tr></thead><tbody><tr><td><strong>Module / File <code>.py</code></strong></td><td><code>snake_case</code></td><td><code>leasing_service.py</code>, <code>entities_billing.py</code></td><td>Phân tách rõ TV1, TV2, Vận hành</td></tr><tr><td><strong>Class / Enum / Interface</strong></td><td><code>PascalCase</code> (<code>I</code> cho Interface ABC)</td><td><code>Lease</code>, <code>ILeaseRepository</code>, <code>LeaseStatus</code></td><td>Domain Entities &amp; Contracts</td></tr><tr><td><strong>Method / Function</strong></td><td><code>snake_case</code></td><td><code>settle_and_close_lease()</code>, <code>issue_invoice()</code></td><td>Hành vi nghiệp vụ thay cho logic trong Form</td></tr><tr><td><strong>Private attribute</strong></td><td><code>_snake_case</code></td><td><code>_items</code>, <code>_deposit_held</code>, <code>_uow</code></td><td>Đóng gói bất biến</td></tr><tr><td><strong>Hằng số</strong></td><td><code>UPPER_SNAKE_CASE</code></td><td><code>MIN_DEPOSIT_MONTHS</code>, <code>APPROVAL_THRESHOLD</code></td><td>Tham số quy tắc</td></tr><tr><td><strong>Màn hình Hệ thống / Shell</strong></td><td>Cổng + điều hướng SPA</td><td><code>#portalBar</code>, <code>renderTenant()</code>, <code>switchRole()</code></td><td>Tương ứng <code>frm000_dang_nhap</code>, <code>frm_main_shell</code></td></tr><tr><td><strong>Màn hình Danh mục</strong></td><td>Quản lý danh mục</td><td><code>spaces()</code>, <code>tenants()</code>, <code>services()</code>, <code>methods()</code></td><td>Tương ứng <code>frm001_dm_gian_hang</code>, <code>frm001_dm_khach_thue</code></td></tr><tr><td><strong>Màn hình Nghiệp vụ (M–D)</strong></td><td>Master–Detail + Sơ đồ SVG</td><td><code>leases()</code>, <code>invoices()</code>, <code>payments()</code>, <code>support()</code></td><td>Tương ứng <code>frm002_nv_hop_dong</code>, <code>frm002_nv_hoa_don</code></td></tr></tbody></table>
+<hr>
+<h3>3. Quy chuẩn Kiểm thử Tự động (<code>tests/</code>)</h3>
+<ul><li>Đặt tên rõ theo nhóm: <code>test_unit_domain_and_patterns.py</code>, <code>test_unit_services_mock.py</code>, <code>test_integration_sqlite.py</code>, <code>test_architecture_audit.py</code>, <code>test_api_routes.py</code>.</li><li>Unit Test viết theo chuẩn <strong>Arrange – Act – Assert (AAA)</strong>, tiêm <code>Fake*Repository</code> / <code>FakeClock</code> / <code>FakeUnitOfWork</code> (<code>tests/fakes.py</code>) chạy độc lập hoàn toàn với SQLite.</li><li>Integration Test chạy trên <code>:memory:</code> / file SQLite khởi tạo từ <code>database/schema.sql</code>, bắt buộc có ca <strong>tiêm lỗi Rollback xuyên phân hệ</strong>, <strong>đối chứng báo cáo tính tay</strong>, <strong>kiểm tra PBKDF2</strong> và <strong>RBAC Service</strong>.</li></ul></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>if(window.mermaid) mermaid.initialize({ startOnLoad: true, theme: 'default' });</script>
+</body>
+</html>

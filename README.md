@@ -1,39 +1,43 @@
-# BaDu Mall Management System (V9.5 — OOP + SQLite 3NF)
+# BaDu Mall Management System (V9.5 — OOP 4 Tầng + SQLite 3NF + Web UI)
 
-Hệ thống Thông tin Quản lý Trung tâm Thương mại **BaDu Mall** được xây dựng theo quy trình 5 bước (Khảo sát → Phân tích → Thiết kế → Cài đặt → Kiểm thử) của học phần **Lập trình hướng đối tượng (MI4090)**.
+> **Bài tập lớn môn Lập trình Hướng đối tượng (MI4090 — ĐHBK Hà Nội)**  
+> **Đề tài:** Hệ thống Quản lý Trung tâm Thương mại (TTTM) tích hợp **3 cổng tương tác** (*Khách tham quan – Người thuê – Ban quản lý 9 vai trò*), **Sơ đồ mặt bằng 5 tầng SVG**, **CSDL SQLite 3NF (25 bảng)** và **Backend Python OOP 4 tầng chuẩn DIP/SOLID**.
 
----
-
-## 1. Kiến trúc & Điểm nổi bật
-
-- **3 Tầng tách biệt chuẩn OOP + DIP:**
-  - `src/badu_mall/domain/`: Lõi miền thuần túy (0 import `sqlite3`, 0 import `fastapi`/`uvicorn`), chứa Entities có bất biến (`private` + read-only `tuple`), Enums, `CustomException` hierarchy, Interfaces (`ABC`), và **4 Design Patterns GoF** (`Strategy`, `State`, `Observer`, `Factory Method`).
-  - `src/badu_mall/application/`: Tầng BLL (`AuthService`, `LeasingService` [TV1], `BillingService` [TV2], `OperationsService`, `ReportService`) kiểm tra RBAC tại Service layer và quản lý giao dịch ACID qua `IUnitOfWork`.
-  - `src/badu_mall/infrastructure/`: Tầng DAL SQLite 3NF (25 bảng, 100% Parameterized SQL `?`, `BEGIN/COMMIT/ROLLBACK`), bộ đọc cấu hình ngoài `config/appsettings.json`, và 3 bộ xuất báo cáo thực (`ExcelReportExporter`, `PdfReportExporter` có font Unicode tiếng Việt, `CsvReportExporter`).
-  - `src/badu_mall/presentation/`: Composition Root (`composition_root.py`) tiêm phụ thuộc qua Constructor Injection + Thin FastAPI adapter (`api_app.py`) phục vụ giao diện web `frontend/index.html`.
-- **Giao diện 3 cổng liên thông + Sơ đồ mặt bằng SVG 5 tầng:**
-  - **Khách tham quan (`public`)**: Danh bạ cửa hàng, sơ đồ 5 tầng × 3 phân khu, ưu đãi, đăng ký sự kiện, đăng ký thuê & phản ánh.
-  - **Người thuê (`tenant`)**: Đăng nhập PBKDF2-HMAC-SHA256, theo dõi gian hàng, hợp đồng, hóa đơn, báo chuyển khoản, bảo trì 7 bước, khuyến mãi, gia hạn/trả mặt bằng.
-  - **Ban quản lý (`admin`)**: 9 vai trò nội bộ, quản lý mặt bằng trực tiếp trên sơ đồ, duyệt hợp đồng, bàn giao, ghi chỉ số, lập hóa đơn, đối chiếu công nợ, 5 báo cáo thống kê (`BC1`–`BC5`) kèm biểu đồ và xuất `.xlsx` / `.pdf` / `.csv`.
+> 🎬 **Video Demo End-to-End (3–5 phút):** `[Cập nhật link YouTube / Google Drive tại đây sau khi quay màn hình]`
 
 ---
 
-## 2. Yêu cầu môi trường & Khởi chạy Clean-Room (≤ 3 phút)
+## 1. Điểm nổi bật về Kiến trúc & OOP
 
-- **Python:** 3.11+ (cùng các thư viện `fastapi`, `uvicorn`, `openpyxl`, `reportlab`)
-- **CSDL:** SQLite 3 (tích hợp sẵn trong Python standard library, tự động khởi tạo từ `database/schema.sql` và seed dữ liệu mẫu nếu chưa có file `.db`).
+- **Kiến trúc 4 tầng chuẩn Dependency Inversion (DIP) & MVC Web:**
+  - `src/badu_mall/domain/`: **24 lớp Entity/Value Object có hành vi** (`Space`, `MapUnit`, `Tenant`, `Lease`, `LeaseItem`, `LeaseRequest`, `RenewalRequest`, `Invoice`, `InvoiceLine`, `Receipt`, `ReceiptAllocation`, `PaymentClaim`, `MeterReading`, `MaintenanceTicket`, `Promotion`, `MallEvent`,...) + `11 Enum` + `CustomException` đa hình HTTP status + `Interfaces (ABC)` + **4 mẫu GoF thuộc 3 nhóm** (`Strategy`, `State`, `Observer`, `Factory Method`). **0 phụ thuộc SQL hay Web Framework.**
+  - `src/badu_mall/application/`: Tầng BLL (`AuthService`, `LeasingService`, `BillingService`, `OperationsService`, `ReportService`), `AuthGuard` phân quyền RBAC trực tiếp tại Service, băm mật khẩu **`PBKDF2-HMAC-SHA256 + salt`** (`120.000` vòng).
+  - `src/badu_mall/infrastructure/`: CSDL **SQLite 3NF (25 bảng)** với **100% Parameterized SQL**, `SqliteUnitOfWork` bọc giao dịch ACID (`BEGIN IMMEDIATE / COMMIT / ROLLBACK`), bộ xuất báo cáo đa định dạng (`Excel .xlsx`, `PDF .pdf` font Unicode tiếng Việt không vỡ chữ, `CSV`), và cấu hình ngoài tại [config/appsettings.json](file:///c:/Users/MINH%20QUAN/Downloads/oop/config/appsettings.json).
+  - `src/badu_mall/presentation/` + `frontend/`: FastAPI Adapter mỏng + Giao diện Web V9.5 (`index.html`, `api_client.js`) giữ trọn trải nghiệm tương tác bản đồ 5 tầng SVG và đồng bộ trực tiếp mọi thao tác xuống SQLite.
 
-### Cài đặt & Khởi chạy Clean-Room (≤ 3 phút)
+---
+
+## 2. Cài đặt & Chạy Clean-Room (≤ 3 phút)
+
+### Yêu cầu môi trường
+- **Python 3.11+** (khuyên dùng `3.11`–`3.13`)
+- Cài đặt thư viện từ gốc thư mục dự án:
 ```bash
 pip install -r requirements.txt
-python reset_db.py        # (Tùy chọn) Tái lập CSDL SQLite sạch từ schema.sql + seed
+```
+
+### Khởi chạy ứng dụng (Tự động khởi tạo CSDL 3NF + 2.094 bản ghi Seed Data)
+```bash
 python run.py
 ```
-Sau khi chạy, mở trình duyệt tại: **http://127.0.0.1:8000**
+Truy cập trình duyệt tại: **`http://127.0.0.1:8000`**
 
-*(Cấu hình DB, cổng, mật khẩu mẫu nằm hoàn toàn tại `config/appsettings.json`, không hard-code đường dẫn. File `database/seed.sql` cũng đã sắp xếp theo thứ tự cha→con, chạy trực tiếp với `PRAGMA foreign_keys = ON` 0 lỗi).*
+### Khôi phục CSDL sạch từ `schema.sql` & `seed.sql` (tuỳ chọn)
+```bash
+python reset_db.py
+```
 
-### Chạy toàn bộ bộ kiểm thử tự động (Unit + Integration + Architecture Audit)
+### Chạy toàn bộ bộ kiểm thử tự động (Unit + Integration + Architecture Audit + API)
 ```bash
 python run_tests.py
 ```
@@ -64,29 +68,35 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 
 ```text
 ├── config/
-│   ├── appsettings.json              # Cấu hình ngoài (DB, Host/Port, PBKDF2)
-│   └── appsettings.sample.json       # Mẫu cấu hình chuẩn
+│   ├── appsettings.json                                # Cấu hình ngoài (DB, Host/Port, PBKDF2)
+│   └── appsettings.sample.json                         # Mẫu cấu hình chuẩn
 ├── database/
-│   ├── schema.sql                    # Lược đồ CSDL 3NF (25 bảng, PK/FK/CHECK/Index)
-│   └── seed.sql                      # Script dữ liệu mẫu (> 2.000 dòng SQL INSERT, 3 kỳ)
+│   ├── schema.sql                                      # Lược đồ CSDL 3NF (25 bảng, PK/FK/CHECK/Index)
+│   └── seed.sql                                        # Script dữ liệu mẫu (2.094 dòng SQL INSERT, 3 kỳ)
 ├── docs/
-│   ├── 01_KhaoSat_4W1H_BieuMau.md
-│   ├── 02_PhanTich_BFD_ERD_DFD_UseCase.md
-│   ├── 03_ThietKe_CSDL_UML_Sequence_State_Package.md
-│   └── 04_KiemThu_MaTranTruyVet_DapAnTinhTay.md
+│   ├── 01_KhaoSat_4W1H_BieuMau.md                      # Khảo sát 4W+1H, Biểu mẫu & Nhu cầu doanh nghiệp
+│   ├── 02_PhanTich_BFD_ERD_DFD_UseCase.md              # BFD 6 nhánh, 10 UC, ERD 3 n–n & Quy tắc
+│   ├── 03_ThietKe_CSDL_UML_Sequence_State_Package.md   # Kiến trúc 4 tầng, CSDL 25 bảng, UML, Sequence, GoF
+│   ├── 04_KiemThu_MaTranTruyVet_DapAnTinhTay.md        # Ma trận truy vết 43 ca & Đáp án tính tay đối chứng
+│   ├── 05_KichBan_VanDap_LiveOCP_Debug.md              # Bộ trả lời B→A, Δ, W, Live OCP & Breakpoint Debug
+│   ├── CodingConventions.md                            # Quy chuẩn OOP 4 tầng & ánh xạ Form HuongdanXDHTTTQL
+│   ├── ERD_Chen_BaDuMall.svg / .html                   # Sơ đồ Thực thể – Liên kết chuẩn mô hình Chen
+│   └── BaoCao_KhaoSat_PhanTich_ThietKe_BaDuMall_V95.html / .pdf  # Báo cáo tổng hợp chuẩn nộp
 ├── frontend/
-│   ├── index.html                    # Giao diện BaDu Mall V9.5 (3 cổng + SVG 5 tầng)
-│   └── api_client.js                 # REST API Client kết nối Backend OOP
+│   ├── index.html                                      # Giao diện BaDu Mall V9.5 (3 cổng + SVG 5 tầng)
+│   └── api_client.js                                   # REST API Client kết nối Backend OOP
 ├── slides/
-│   └── BaDuMall_ThuyetTrinh.html     # Slide thuyết trình tương tác 16:9
+│   └── BaDuMall_ThuyetTrinh.html                       # Slide thuyết trình tương tác 16:9
 ├── src/badu_mall/
-│   ├── domain/                       # Entities, Interfaces (ABC), Enums, CustomException, 4 GoF Patterns
-│   ├── application/                  # BLL Services (TV1, TV2, Ops, Reports), AuthGuard, DTO
-│   ├── infrastructure/               # SQLite Repositories, UnitOfWork, SeedLoader, Exporters
-│   └── presentation/                 # Composition Root (DI) & FastAPI Adapter
-├── tests/                            # 35 Unit, Integration & Architecture Audit Tests
-├── run.py                            # Khởi chạy 1-click
-└── run_tests.py                      # Chạy toàn bộ test 1-click
+│   ├── domain/                                         # Entities, Interfaces (ABC), Enums, CustomException, 4 GoF Patterns
+│   ├── application/                                    # BLL Services (TV1, TV2, Ops, Reports), AuthGuard, DTO
+│   ├── infrastructure/                                 # SQLite Repositories, UnitOfWork, SeedLoader, Exporters
+│   └── presentation/                                   # Composition Root (DI) & FastAPI Adapter
+├── tests/                                              # 43 Unit, Integration, API & AST Architecture Audit Tests
+├── requirements.txt
+├── reset_db.py                                         # Khởi tạo lại DB sạch từ schema.sql & seed.sql
+├── run.py                                              # Khởi chạy 1-click
+└── run_tests.py                                        # Chạy toàn bộ test 1-click
 ```
 
 - **Phân hệ TV1 (Khai thác Mặt bằng, Sơ đồ 5 tầng & Hợp đồng):** `Space`, `MapUnit`, `Tenant`, `Lease`, `LeaseItem`, `LeaseRequest`, `RenewalRequest`, `PricingStrategyRegistry`, `LeaseStateFactory`, `LeasingService`, `SqliteSpaceRepository`, `SqliteTenantRepository`, `SqliteLeaseRepository`.
@@ -95,14 +105,15 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 
 ---
 
-## 5. Tự kê khai Khối lượng theo Phiếu đánh giá MI4090
+## 5. Tự kê khai Khối lượng & Bảng Minh chứng theo Phiếu đánh giá MI4090
 
 - **BFD cấp 2:** `6` nhánh (`3` chung: `F1.1, F1.2, F1.6` + `3` riêng: `F1.3 [TV1], F1.4 [TV2], F1.5 [Vận hành]`)
 - **UC cốt lõi:** `10` UC (`3` luồng liên phân hệ `TV1 ↔ TV2`: `UC05`, `UC08`, `UC10`)
 - **Form nghiệp vụ / Màn hình:** `15+` màn hình (gồm `≥4` nghiệp vụ Master–Detail thực chất: Hợp đồng nhiều gian, Hóa đơn tháng, Phiếu thu đa hóa đơn, Bảo trì 7 bước + Sơ đồ 5 tầng SVG)
 - **Báo cáo:** `5` báo cáo (`BC1–BC5`) có biểu đồ tương tác + xuất `.xlsx` / `.pdf` (Arial Unicode) / `.csv` đủ tiêu đề, ngày xuất, tổng cộng
 - **CSDL 3NF:** `25` bảng (`4` bảng liên kết `n–n` / chi tiết lịch sử; bảng danh mục đơn thuần chỉ chiếm `1/25 = 4%`)
+- **Entity / Lớp thực chất (theo Khóa 1):** `24` Entity/VO có hành vi + `17` lớp GoF/Service/DAL (`> 40` lớp thực chất, loại bỏ hoàn toàn file rỗng/DTO/Enum)
 - **Quy tắc nghiệp vụ:** `8` quy tắc phi tầm thường (`QT01–QT08`) + `9` vai trò RBAC nội bộ + Cổng Người thuê
-- **GoF Patterns:** `4` mẫu thuộc `2` nhóm (`Strategy`, `State`, `Observer`, `Factory Method`)
+- **GoF Patterns:** `4` mẫu thuộc `3` nhóm (`Strategy`, `State`, `Observer`, `Factory Method`)
 - **Seed Data:** `2.094` lệnh SQL `INSERT` (`165` gian, `123` khách, `122` hợp đồng, `125` hóa đơn, `99` phiếu thu trải `3` kỳ `09–11/2026`)
 - **Kiểm thử tự động:** `43/43 PASS` (`26` Unit Mock/Domain + `10` SQLite Integration gồm `2` ca Rollback xuyên phân hệ + `2` AST Audit + `5` API gồm Validation 400 & 15 bản xuất báo cáo)
