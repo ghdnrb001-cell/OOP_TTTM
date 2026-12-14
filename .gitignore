@@ -14,7 +14,10 @@ database/*.db-wal
 exports/
 *.log
 
-# IDE / OS
+# IDE / OS / Legacy build artifacts
+.vs/
+[Bb]in/
+[Oo]bj/
 .vscode/
 .idea/
 .DS_Store
