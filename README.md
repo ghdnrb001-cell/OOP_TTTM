@@ -26,11 +26,19 @@
 pip install -r requirements.txt
 ```
 
-### Khởi chạy ứng dụng (Tự động khởi tạo CSDL 3NF + 2.094 bản ghi Seed Data)
+### Khởi chạy ứng dụng (1-click trên Windows hoặc dòng lệnh Clean-Room)
+- **Trên Windows (1-click):** nháy đúp [run_app.bat](file:///c:/Users/MINH%20QUAN/Downloads/oop/run_app.bat) (tự kiểm tra/cài thư viện từ `requirements.txt`, khởi chạy backend và mở trình duyệt).
+- **Qua dòng lệnh (đa nền tảng):**
 ```bash
 python run.py
 ```
 Truy cập trình duyệt tại: **`http://127.0.0.1:8000`**
+
+### Đóng gói Clean-Room để bàn giao / nộp bài
+```bash
+python package_release.py
+```
+Tạo gói `dist/BaDuMall_V9.5_CleanRoom.zip` sạch (tự loại bỏ `.git`, `.vs`, `obj/`, `__pycache__/`, `*.db`).
 
 ### Khôi phục CSDL sạch từ `schema.sql` & `seed.sql` (tuỳ chọn)
 ```bash
@@ -79,6 +87,7 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 │   ├── 03_ThietKe_CSDL_UML_Sequence_State_Package.md   # Kiến trúc 4 tầng, CSDL 25 bảng, UML, Sequence, GoF
 │   ├── 04_KiemThu_MaTranTruyVet_DapAnTinhTay.md        # Ma trận truy vết 43 ca & Đáp án tính tay đối chứng
 │   ├── 05_KichBan_VanDap_LiveOCP_Debug.md              # Bộ trả lời B→A, Δ, W, Live OCP & Breakpoint Debug
+│   ├── 06_KichBan_QuayVideo_Demo_3_5p.md               # Kịch bản quay Video Demo 3–5 phút chi tiết từng cảnh
 │   ├── CodingConventions.md                            # Quy chuẩn OOP 4 tầng & ánh xạ Form HuongdanXDHTTTQL
 │   ├── ERD_Chen_BaDuMall.svg / .html                   # Sơ đồ Thực thể – Liên kết chuẩn mô hình Chen
 │   └── BaoCao_KhaoSat_PhanTich_ThietKe_BaDuMall_V95.html / .pdf  # Báo cáo tổng hợp chuẩn nộp
@@ -93,9 +102,11 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 │   ├── infrastructure/                                 # SQLite Repositories, UnitOfWork, SeedLoader, Exporters
 │   └── presentation/                                   # Composition Root (DI) & FastAPI Adapter
 ├── tests/                                              # 43 Unit, Integration, API & AST Architecture Audit Tests
+├── package_release.py                                  # Đóng gói gói Clean-Room ZIP sạch không rác build
 ├── requirements.txt
 ├── reset_db.py                                         # Khởi tạo lại DB sạch từ schema.sql & seed.sql
-├── run.py                                              # Khởi chạy 1-click
+├── run.py                                              # Khởi chạy server
+├── run_app.bat                                         # Khởi chạy 1-click trên Windows + mở trình duyệt
 └── run_tests.py                                        # Chạy toàn bộ test 1-click
 ```
 

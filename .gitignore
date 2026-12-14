@@ -7,10 +7,11 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Database runtime & generated exports
+# Database runtime & generated exports / release packages
 database/*.db
 database/*.db-shm
 database/*.db-wal
+dist/
 exports/
 *.log
 
