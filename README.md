@@ -3,7 +3,7 @@
 > **Bài tập lớn môn Lập trình Hướng đối tượng (MI4090 — ĐHBK Hà Nội)**  
 > **Đề tài:** Hệ thống Quản lý Trung tâm Thương mại (TTTM) tích hợp **3 cổng tương tác** (*Khách tham quan – Người thuê – Ban quản lý 9 vai trò*), **Sơ đồ mặt bằng 5 tầng SVG**, **CSDL SQLite 3NF (25 bảng)** và **Backend Python OOP 4 tầng chuẩn DIP/SOLID**.
 
-> 🎬 **Video Demo End-to-End (3–5 phút):** `[Cập nhật link YouTube / Google Drive tại đây sau khi quay màn hình]`
+> 🎬 **Video Demo End-to-End (4 phút 12 giây):** [Xem video demo BaDu Mall](docs/BaDuMall_Demo.mp4)
 
 ---
 
