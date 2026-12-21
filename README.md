@@ -95,7 +95,7 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 │   ├── index.html                                      # Giao diện BaDu Mall V9.5 (3 cổng + SVG 5 tầng)
 │   └── api_client.js                                   # REST API Client kết nối Backend OOP
 ├── slides/
-│   └── BaDuMall_ThuyetTrinh.html                       # Slide thuyết trình tương tác 16:9
+│   └── BaDuMall_ThuyetTrinh.pdf                        # Slide thuyết trình 16:9
 ├── src/badu_mall/
 │   ├── domain/                                         # Entities, Interfaces (ABC), Enums, CustomException, 4 GoF Patterns
 │   ├── application/                                    # BLL Services (TV1, TV2, Ops, Reports), AuthGuard, DTO
