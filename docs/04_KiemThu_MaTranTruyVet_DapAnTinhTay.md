@@ -6,10 +6,10 @@
 
 ## 1. Kết quả Chạy Kiểm thử Tự động
 - **Lệnh chạy:** `python run_tests.py`
-- **Tổng số test:** **43 tests** (`PASS 43/43`):
-  - **26 Unit Tests** (0 DB — `15` Domain/Pattern + `11` Service Mock qua `Fake*Repository`, `FakeClock`, `FakeUnitOfWork`, `SpyNotificationObserver`).
-  - **10 Integration Tests** trên SQLite 3NF thật (`:memory:` khởi tạo từ `database/schema.sql`, gồm `2` ca Fault-Injection Rollback xuyên phân hệ, `2` ca RBAC 3+ vai trò, đối chứng tính tay `BC1..BC5`, xuất Excel/PDF có `Ngày xuất` & `Tổng cộng`, và kiểm tra nạp trực tiếp `seed.sql`).
-  - **2 Architecture Audit Tests** (phân tích AST `domain/` và `application/` chứng minh 0 `sqlite3`/`fastapi`).
+- **Tổng số test:** **47 tests** (`PASS 47/47`):
+  - **28 Unit Tests** (0 DB — `17` Domain/Pattern gồm Cross-Module LSP TV1↔TV2 & Structural Decorator + `11` Service Mock qua `Fake*Repository`, `FakeClock`, `FakeUnitOfWork`, `SpyNotificationObserver`).
+  - **10 Integration Tests** trên SQLite 3NF thật (`:memory:` khởi tạo từ `database/schema.sql`, gồm `2` ca Fault-Injection Rollback xuyên phân hệ, `2` ca RBAC 3+ vai trò, đối chứng tính tay `BC1..BC5`, xuất Excel/PDF có `Ngày xuất` & `Tổng cộng` + xác minh `AuditedReportExporterDecorator` ghi Audit Log thật, và kiểm tra nạp trực tiếp `seed.sql`).
+  - **4 Architecture & Clean-Room Audit Tests** (phân tích AST `domain/` và `application/` chứng minh 0 `sqlite3`/`fastapi`, 0 nối chuỗi SQL, 0 `except: pass` rỗng và 0 đường dẫn cứng ổ đĩa).
   - **5 Presentation API & Serializer Tests** (`test_api_routes.py`, gồm kiểm tra lưu bền vững xuống file SQLite sau khi khởi tạo lại container, đánh dấu đã đọc thông báo, bắt lỗi `400 ValidationException` trên payload số không hợp lệ tại 10 API, và xuất đủ 15 tổ hợp `BC1..BC5 × xlsx/pdf/csv`).
 
 ---
@@ -22,15 +22,17 @@
 | **UT-04..06** | Unit (Strategy/OCP) | Biên 12 tháng (`EarlyBird -10%`), >36 tháng (`LongTerm -15%`), mở rộng OCP | `test_unit_domain_and_patterns.py` (`test_04..06`) | `PricingStrategyRegistry` |
 | **UT-07** | Unit (Strategy) | Điện bậc thang (`150 kWh` = `100*2000 + 50*2500`) + Nước + Phí chung | `test_unit_domain_and_patterns.py` (`test_07`) | `TieredElectricRateStrategy` |
 | **UT-08..10** | Unit (State/Inv) | State Guard duyệt >500M, cấm hủy HĐ đã thu tiền, cấm phân bổ trùng | `test_unit_domain_and_patterns.py` (`test_08..10`) | `LeaseStateFactory`, `Invoice`, `Receipt` |
-| **UT-11..14** | Unit (Observer/Factory/LSP) | `DomainEventBus`, `ReportExporterFactory`, đa hình `CommercialSubmission`, sync `PartialPaid/Paid` | `test_unit_domain_and_patterns.py` (`test_11..14`) | `DomainEventBus`, `ReportExporterFactory`, `LeaseRequest`, `RenewalRequest` |
+| **UT-11..15** | Unit (Observer/Factory/Cross-LSP) | `DomainEventBus`, `ReportExporterFactory`, **Cross-Module LSP** (`LeaseRequest`/`RenewalRequest` [TV1] + `PaymentClaim` [TV2] qua `CommercialSubmission`), sync `PartialPaid/Paid`, đa hình `BaduException.http_status` | `test_unit_domain_and_patterns.py` (`test_11..15`) | `DomainEventBus`, `ReportExporterFactory`, `CommercialSubmission`, `BaduException` |
+| **UT-16..17** | Unit (Decorator/Encap) | Structural `AuditedReportExporterDecorator` phát sự kiện `REPORT_EXPORTED`; `LeaseRequest.unlink_lease()` bảo toàn đóng gói | `test_unit_domain_and_patterns.py` (`test_16..17`) | `AuditedReportExporterDecorator`, `LeaseRequest` |
 | **SM-01..03** | Unit Mock (TV1) | Chống trùng lịch, chặn bàn giao thiếu cọc, chặn quyết toán khi Mock TV2 còn nợ | `test_unit_services_mock.py` (`test_01..03`) | `LeasingService` |
 | **SM-04..06** | Unit Mock (TV2) | Hóa đơn `12.567.500 đ` khớp tính tay, cấm trùng hóa đơn kỳ, cấm thu vượt nợ | `test_unit_services_mock.py` (`test_04..06`) | `BillingService` |
-| **SM-07..09** | Unit Mock (RBAC/Ops) | Chặn `bill` duyệt HĐ, bảo trì 7 bước + làm lại, PBKDF2-SHA256 hash | `test_unit_services_mock.py` (`test_07..09`) | `AuthGuard`, `OperationsService`, `PasswordHasher` |
+| **SM-07..11** | Unit Mock (RBAC/Ops/Cross-DIP) | Chặn `bill` duyệt HĐ, bảo trì 7 bước + làm lại, PBKDF2-SHA256 hash, hoàn tác phiếu thu đồng bộ hóa đơn qua Mock, tiêm Mock `IReportExporterFactory` | `test_unit_services_mock.py` (`test_07..11`) | `AuthGuard`, `OperationsService`, `PasswordHasher`, `BillingService`, `ReportService` |
 | **IT-01..02** | Integration (SQLite) | Seed > 120 dòng đủ 3 kỳ; luồng E2E từ Draft → Closed hoàn cọc `16.500.000 đ` | `test_integration_sqlite.py` (`test_01..02`) | `LeasingService` ↔ `BillingService` ↔ SQLite |
-| **IT-03** | Integration (**Rollback**) | Tiêm lỗi `RuntimeError` vào `save_invoice` giữa giao dịch thu tiền → `ROLLBACK` sạch | `test_integration_sqlite.py` (`test_03`) | `SqliteUnitOfWork` |
+| **IT-03, IT-09** | Integration (**2× Rollback**) | Tiêm lỗi `RuntimeError` giữa giao dịch thu tiền (`IT-03`) và giữa quyết toán liên phân hệ TV1↔TV2 (`IT-09`) → `ROLLBACK` sạch cả 2 phân hệ | `test_integration_sqlite.py` (`test_03`, `test_09`) | `SqliteUnitOfWork` |
 | **IT-04..05** | Integration (Báo cáo) | `BC1..BC5` khớp đáp án tính tay và **loại bỏ hóa đơn `Cancelled`** (`INVH700`) | `test_integration_sqlite.py` (`test_04..05`) | `ReportService` |
-| **IT-06..08** | Integration (RBAC/Export/Auth) | Chặn sai quyền tại BLL, xuất `.xlsx` + `.pdf` tiếng Việt chuẩn, kiểm PBKDF2 login | `test_integration_sqlite.py` (`test_06..08`) | `ReportService`, `Excel/PdfExporter`, `AuthService` |
-| **ARCH-01..02** | AST Audit | Quét `import` chứng minh 0 `sqlite3`/`fastapi` trong `domain/` & `application/` | `test_architecture_audit.py` | Clean 3-Layer + DIP |
+| **IT-06..08, IT-10** | Integration (2× RBAC/Export/Auth/Seed) | Chặn sai quyền đa vai trò tại BLL (`IT-06`, `IT-10`), xuất `.xlsx` + `.pdf` tiếng Việt chuẩn & xác minh Decorator ghi Audit Log (`IT-07`), kiểm PBKDF2 login (`IT-08`), nạp trực tiếp `seed.sql` đạt `PRAGMA foreign_key_check` (`IT-10`) | `test_integration_sqlite.py` (`test_06..08`, `test_10`) | `ReportService`, `Excel/PdfExporter`, `AuditedReportExporterDecorator`, `AuthService` |
+| **ARCH-01..04** | AST & Clean-Room Audit | Quét AST chứng minh 0 `sqlite3`/`fastapi` trong `domain/` & `application/`, 0 nối chuỗi SQL, 0 `except: pass` rỗng, 0 đường dẫn cứng `C:\Users\` | `test_architecture_audit.py` (`test_01..04`) | Clean 4-Layer + DIP + Clean-Room |
+| **API-01..05** | Presentation API | Bootstrap serializer, staff login & export binary, 15 tổ hợp xuất báo cáo (full & empty), Validation `400` trên payload số sai biên, bền vững SQLite sau reload | `test_api_routes.py` (`test_01..05`) | `api_app.py`, `state_serializer.py` |
 
 ---
 

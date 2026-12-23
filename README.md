@@ -10,9 +10,9 @@
 ## 1. Điểm nổi bật về Kiến trúc & OOP
 
 - **Kiến trúc 4 tầng chuẩn Dependency Inversion (DIP) & MVC Web:**
-  - `src/badu_mall/domain/`: **24 lớp Entity/Value Object có hành vi** (`Space`, `MapUnit`, `Tenant`, `Lease`, `LeaseItem`, `LeaseRequest`, `RenewalRequest`, `Invoice`, `InvoiceLine`, `Receipt`, `ReceiptAllocation`, `PaymentClaim`, `MeterReading`, `MaintenanceTicket`, `Promotion`, `MallEvent`,...) + `11 Enum` + `CustomException` đa hình HTTP status + `Interfaces (ABC)` + **4 mẫu GoF thuộc 3 nhóm** (`Strategy`, `State`, `Observer`, `Factory Method`). **0 phụ thuộc SQL hay Web Framework.**
+  - `src/badu_mall/domain/`: **24 lớp Entity/Value Object có hành vi** (`Space`, `MapUnit`, `Tenant`, `Lease`, `LeaseItem`, `LeaseRequest`, `RenewalRequest`, `Invoice`, `InvoiceLine`, `Receipt`, `ReceiptAllocation`, `PaymentClaim`, `MeterReading`, `MaintenanceTicket`, `Promotion`, `MallEvent`,...) + `11 Enum` + `CustomException` đa hình HTTP status + `Interfaces (ABC)` + **5 mẫu GoF thuộc đủ 3 nhóm** (`Factory Method` [Creational], `Decorator` [Structural], `Strategy`, `State`, `Observer` [Behavioral]). **0 phụ thuộc SQL hay Web Framework.**
   - `src/badu_mall/application/`: Tầng BLL (`AuthService`, `LeasingService`, `BillingService`, `OperationsService`, `ReportService`), `AuthGuard` phân quyền RBAC trực tiếp tại Service, băm mật khẩu **`PBKDF2-HMAC-SHA256 + salt`** (`120.000` vòng).
-  - `src/badu_mall/infrastructure/`: CSDL **SQLite 3NF (25 bảng)** với **100% Parameterized SQL**, `SqliteUnitOfWork` bọc giao dịch ACID (`BEGIN IMMEDIATE / COMMIT / ROLLBACK`), bộ xuất báo cáo đa định dạng (`Excel .xlsx`, `PDF .pdf` font Unicode tiếng Việt không vỡ chữ, `CSV`), và cấu hình ngoài tại [config/appsettings.json](file:///c:/Users/MINH%20QUAN/Downloads/oop/config/appsettings.json).
+  - `src/badu_mall/infrastructure/`: CSDL **SQLite 3NF (25 bảng)** với **100% Parameterized SQL**, `SqliteUnitOfWork` bọc giao dịch ACID (`BEGIN IMMEDIATE / COMMIT / ROLLBACK`), bộ xuất báo cáo đa định dạng (`Excel .xlsx`, `PDF .pdf` font Unicode tiếng Việt không vỡ chữ, `CSV`), và cấu hình ngoài tại [config/appsettings.json](config/appsettings.json).
   - `src/badu_mall/presentation/` + `frontend/`: FastAPI Adapter mỏng + Giao diện Web V9.5 (`index.html`, `api_client.js`) giữ trọn trải nghiệm tương tác bản đồ 5 tầng SVG và đồng bộ trực tiếp mọi thao tác xuống SQLite.
 
 ---
@@ -27,7 +27,7 @@ pip install -r requirements.txt
 ```
 
 ### Khởi chạy ứng dụng (1-click trên Windows hoặc dòng lệnh Clean-Room)
-- **Trên Windows (1-click):** nháy đúp [run_app.bat](file:///c:/Users/MINH%20QUAN/Downloads/oop/run_app.bat) (tự kiểm tra/cài thư viện từ `requirements.txt`, khởi chạy backend và mở trình duyệt).
+- **Trên Windows (1-click):** nháy đúp [run_app.bat](run_app.bat) (tự kiểm tra/cài thư viện từ `requirements.txt`, khởi chạy backend và mở trình duyệt).
 - **Qua dòng lệnh (đa nền tảng):**
 ```bash
 python run.py
@@ -49,7 +49,7 @@ python reset_db.py
 ```bash
 python run_tests.py
 ```
-Kết quả hiện tại: **43/43 tests PASS** (`15` Unit Domain/Pattern + `11` Unit Service Mock + `10` SQLite Integration + `2` AST Audit + `5` API Routes).
+Kết quả hiện tại: **47/47 tests PASS** (`17` Unit Domain/Pattern + `11` Unit Service Mock + `10` SQLite Integration + `4` AST/Clean-Room Audit + `5` API Routes).
 
 ---
 
@@ -80,7 +80,7 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 │   └── appsettings.sample.json                         # Mẫu cấu hình chuẩn
 ├── database/
 │   ├── schema.sql                                      # Lược đồ CSDL 3NF (25 bảng, PK/FK/CHECK/Index)
-│   └── seed.sql                                        # Script dữ liệu mẫu (2.094 dòng SQL INSERT, 3 kỳ)
+│   └── seed.sql                                        # Script dữ liệu mẫu (2.346 dòng SQL INSERT phủ đủ 25/25 bảng, 3 kỳ)
 ├── docs/
 │   ├── 01_KhaoSat_4W1H_BieuMau.md                      # Khảo sát 4W+1H, Biểu mẫu & Nhu cầu doanh nghiệp
 │   ├── 02_PhanTich_BFD_ERD_DFD_UseCase.md              # BFD 6 nhánh, 10 UC, ERD 3 n–n & Quy tắc
@@ -125,6 +125,6 @@ Tất cả tài khoản demo sử dụng mật khẩu: `demo123`
 - **CSDL 3NF:** `25` bảng (`4` bảng liên kết `n–n` / chi tiết lịch sử; bảng danh mục đơn thuần chỉ chiếm `1/25 = 4%`)
 - **Entity / Lớp thực chất (theo Khóa 1):** `24` Entity/VO có hành vi + `17` lớp GoF/Service/DAL (`> 40` lớp thực chất, loại bỏ hoàn toàn file rỗng/DTO/Enum)
 - **Quy tắc nghiệp vụ:** `8` quy tắc phi tầm thường (`QT01–QT08`) + `9` vai trò RBAC nội bộ + Cổng Người thuê
-- **GoF Patterns:** `4` mẫu thuộc `3` nhóm (`Strategy`, `State`, `Observer`, `Factory Method`)
-- **Seed Data:** `2.094` lệnh SQL `INSERT` (`165` gian, `123` khách, `122` hợp đồng, `125` hóa đơn, `99` phiếu thu trải `3` kỳ `09–11/2026`)
-- **Kiểm thử tự động:** `43/43 PASS` (`26` Unit Mock/Domain + `10` SQLite Integration gồm `2` ca Rollback xuyên phân hệ + `2` AST Audit + `5` API gồm Validation 400 & 15 bản xuất báo cáo)
+- **GoF Patterns:** `5` mẫu thuộc đủ `3` nhóm (`Factory Method` [Creational], `Decorator` [Structural], `Strategy`, `State`, `Observer` [Behavioral])
+- **Seed Data:** `2.346` lệnh SQL `INSERT` phủ đủ **`25/25` bảng (0 bảng rỗng)** (`165` gian, `123` khách, `128` hợp đồng đủ 8 trạng thái, `125` hóa đơn, `104` phiếu thu gồm 5 hoàn tác, `18` phiếu bảo trì, `35` đăng ký sự kiện, `20` phản ánh trải `3` kỳ `09–11/2026`)
+- **Kiểm thử tự động:** `47/47 PASS` (`28` Unit Mock/Domain gồm Cross-Module LSP TV1↔TV2 & Decorator + `10` SQLite Integration gồm `2` ca Rollback xuyên phân hệ + `4` AST/Clean-Room Audit + `5` API gồm Validation 400 & 15 bản xuất báo cáo)

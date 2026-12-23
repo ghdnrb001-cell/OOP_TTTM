@@ -31,8 +31,9 @@ Tài liệu ôn tập nhanh phục vụ **Trục II (6.00 điểm / 60%)** theo 
 
 1. **Vì sao tách 4 tầng + Interface thay vì viết SQL thẳng trong FastAPI / HTML?**
    - Nếu viết SQL trong endpoint/form: không thể chạy `26 Unit Tests` độc lập trong `< 0.1s` khi tắt DB; nhân bản công thức tính điện bậc thang / tiền thuê lẻ ngày ở nhiều nơi; thay đổi schema hay chuyển báo cáo sang CSV/PDF làm vỡ giao diện.
-2. **Nêu ≥ 2 nhược điểm thực tế của 4 mẫu GoF đang dùng:**
+2. **Nêu ≥ 2 nhược điểm thực tế của 5 mẫu GoF (3 nhóm) đang dùng:**
    - **Strategy & Factory (`PricingStrategyRegistry`, `ReportExporterFactory`):** tăng số lượng file/lớp cho các biến thể nhỏ; với bài toán chỉ có 1–2 nhánh cố định hiếm thay đổi thì gây Over-engineering.
+   - **Decorator (`AuditedReportExporterDecorator`):** nếu lồng nhiều lớp Decorator liên tiếp sẽ làm tăng độ sâu Call Stack, khó gỡ lỗi thứ tự bọc nếu thiếu quy ước rõ tại `composition_root.py`.
    - **State (`ILeaseState`):** mỗi trạng thái cần 1 class (`DraftState..CancelledState`), khi cần thêm luật chuyển trạng thái cắt ngang nhiều trạng thái phải chỉnh nhiều state class hoặc thêm base method chung.
    - **Observer (`DomainEventBus`):** khó theo dõi tuần tự thực thi trực tiếp trên Stack Trace khi có nhiều Observer; dễ rò rỉ bộ nhớ nếu gắn listener vòng đời ngắn mà quên `detach()`.
 
@@ -40,23 +41,34 @@ Tài liệu ôn tập nhanh phục vụ **Trục II (6.00 điểm / 60%)** theo 
 
 ## 4. Kịch bản Thực hành Sống Tắt AI (Live OCP 2–5 phút & Fault-Injection)
 
-### Kịch bản Live OCP 1 — Thêm chiến lược giá mới (0 sửa code cũ)
+### Kịch bản Live OCP 1 (TV1) — Thêm chiến lược giá mới (0 sửa code cũ)
 1. Mở `src/badu_mall/domain/patterns/pricing_strategy.py`, thêm class:
    ```python
    class Holiday20PricingStrategy(IPricingStrategy):
-       def code(self) -> str: return "holiday20"
-       def validate_term(self, start_date: str, end_date: str) -> None:
-           require_date_range(start_date, end_date)
-       def compute_monthly_rent(self, space: Space) -> int:
-           return round(space.base_monthly_rent() * 0.80)
-   ```
-2. Mở `src/badu_mall/presentation/composition_root.py`, đăng ký `pricing_registry.register("holiday20", Holiday20PricingStrategy())` (thực tế đã được kiểm chứng sẵn bằng `test_06_pricing_registry_ocp_extension_without_modifying_existing_code`).
+       @property
+       def code(self) -> str:
+           return "holiday20"
 
-### Kịch bản Live OCP 2 — Thêm định dạng xuất báo cáo mới (0 sửa `ReportService`)
+       @property
+       def label(self) -> str:
+           return "Ưu đãi Lễ -20%"
+
+       def validate_term(self, start_date: str, end_date: str) -> None:
+           return None
+
+       def compute_monthly_rent(self, space: Space) -> int:
+           return round(space.rate * space.area * 0.80)
+   ```
+2. Mở `src/badu_mall/presentation/composition_root.py`, đăng ký `pricing_registry.register("holiday20", lambda _=None: Holiday20PricingStrategy())` (đã được kiểm chứng bằng `test_06_pricing_registry_ocp_extension_without_modifying_existing_code`).
+
+### Kịch bản Live OCP 2 (TV2) — Thêm định dạng xuất báo cáo mới (0 sửa `ReportService`)
 1. Thêm `MarkdownReportExporter(IReportExporter)` vào `src/badu_mall/infrastructure/exporters.py`.
-2. Đăng ký `exporter_factory.register("md", MarkdownReportExporter)` tại `composition_root.py`. `ReportService.export_report()` tự động hỗ trợ `"md"` mà không sửa 1 dòng nào!
+2. Đăng ký `exporter_factory.register("md", lambda: AuditedReportExporterDecorator(MarkdownReportExporter(), event_bus, actor="report_export"))` tại `composition_root.py`. `ReportService.export_report()` tự động hỗ trợ `"md"` và tự ghi Audit Log qua Decorator mà không sửa 1 dòng nào!
+
+### Kịch bản Live Cross-Module LSP (TV1 ↔ TV2)
+- Mở `tests/test_unit_domain_and_patterns.py` (`test_13_lsp_polymorphic_commercial_submissions_withdraw`): danh sách kiểu cha `CommercialSubmission` (TV1) chứa cả `LeaseRequest`, `RenewalRequest` (TV1) lẫn `PaymentClaim` (TV2) và gọi đa hình `sub.can_withdraw()` / `sub.withdraw(...)` hoàn toàn không cần `isinstance` hay ép kiểu.
 
 ### Kịch bản Live Fault-Injection & Debug Call Stack (VS Code Breakpoint)
-1. **Tiêm lỗi Logic:** Mở `src/badu_mall/domain/patterns/pricing_strategy.py`, đổi `months > 12` thành `months > 13` trong `EarlyBirdPricingStrategy.validate_term()`. Chạy `python run_tests.py` → `test_04_early_bird_strategy_boundary_12_months_valid_vs_13_months_rejected` **FAIL ngay lập tức**.
+1. **Tiêm lỗi Logic:** Mở `src/badu_mall/domain/patterns/pricing_strategy.py` dòng 48, đổi `if end_date > term_end(start_date, 12):` thành `if end_date >= term_end(start_date, 12):` trong `EarlyBirdPricingStrategy.validate_term()`. Chạy `python run_tests.py` → `test_04_early_bird_strategy_boundary_12_months_valid_vs_13_months_rejected` **FAIL ngay lập tức**.
 2. **Tiêm lỗi Rollback:** Đặt Breakpoint tại `src/badu_mall/application/billing_service.py` trong `create_receipt()` hoặc `tests/test_integration_sqlite.py` (`test_03_fault_injection_acid_rollback_leaves_sqlite_clean`) để xem Call Stack đi qua đúng thứ tự:
    `api_app.create_receipt()` → `BillingService.create_receipt()` → `AuthGuard.require_staff_module()` → `SqliteUnitOfWork.__enter__()` (`BEGIN IMMEDIATE`) → `SqliteBillingRepository.save_receipt()` → `SqliteUnitOfWork.__exit__()` (`ROLLBACK` khi ném lỗi).

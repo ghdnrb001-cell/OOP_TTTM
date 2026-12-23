@@ -79,8 +79,15 @@ classDiagram
         +can_withdraw() bool
         +process(status, reply)
     }
+    class PaymentClaim {
+        -_invoice: str
+        -_amount: int
+        +can_withdraw() bool
+        +withdraw(reason)
+    }
     CommercialSubmission <|-- LeaseRequest : Generalization
     CommercialSubmission <|-- RenewalRequest : Generalization
+    CommercialSubmission <|-- PaymentClaim : Generalization (Cross-Module LSP TV2->TV1)
 
     class Lease {
         -_id: str
@@ -129,7 +136,7 @@ classDiagram
     class LeasingService {
         -_lease_repo: ILeaseRepository
         -_billing_repo: IBillingRepository
-        -_pricing: PricingStrategyRegistry
+        -_pricing: IPricingStrategyRegistry
         +save_draft_lease(...)
         +settle_and_close_lease(...)
     }
@@ -139,18 +146,31 @@ classDiagram
         +issue_invoice(...)
         +create_receipt(...)
     }
+    class IReportExporter {
+        <<interface>>
+        +content_type() str
+        +file_extension() str
+        +export(title, headers, rows, metadata) bytes
+    }
+    class AuditedReportExporterDecorator {
+        -_wrapped: IReportExporter
+        -_event_bus: INotificationSubject
+        +export(...) bytes
+    }
+    IReportExporter <|.. AuditedReportExporterDecorator : Realization
+    AuditedReportExporterDecorator o-- IReportExporter : Decorator wraps Component
     LeasingService ..> IPricingStrategy : Dependency
     LeasingService ..> ILeaseState : Dependency
     BillingService ..> IUtilityRateStrategy : Dependency
 ```
 
 ### Kiểm toán 6 quan hệ UML ↔ Code
-1. **Generalization (Kế thừa):** `CommercialSubmission <|-- LeaseRequest / RenewalRequest` (`entities_leasing.py`), `BaduException <|-- DomainException <|-- ValidationException / StateTransitionException / ConflictException` (`exceptions.py`).
-2. **Realization (Hiện thực Interface):** `StandardPricingStrategy`, `EarlyBirdPricingStrategy` thực thi `IPricingStrategy`; `SqliteLeaseRepository` thực thi `ILeaseRepository`; `ExcelReportExporter` thực thi `IReportExporter`.
+1. **Generalization (Kế thừa — gồm Cross-Module LSP):** `CommercialSubmission <|-- LeaseRequest / RenewalRequest` (`entities_leasing.py` — TV1) và `CommercialSubmission <|-- PaymentClaim` (`entities_billing.py` — TV2); `BaduException <|-- DomainException <|-- ValidationException / StateTransitionException / ConflictException` (`exceptions.py`).
+2. **Realization (Hiện thực Interface):** `StandardPricingStrategy`, `EarlyBirdPricingStrategy` thực thi `IPricingStrategy`; `SqliteLeaseRepository` thực thi `ILeaseRepository`; `ExcelReportExporter` và `AuditedReportExporterDecorator` thực thi `IReportExporter`.
 3. **Composition (Hợp thành — xóa cha xóa con):** `Lease *-- LeaseItem` (`ON DELETE CASCADE` ở `lease_items`), `Invoice *-- InvoiceLine` (`ON DELETE CASCADE`), `Receipt *-- ReceiptAllocation` (`ON DELETE CASCADE`), `MaintenanceTicket *-- TicketHistoryEntry`.
-4. **Aggregation (Tập hợp):** `Tenant o-- Lease`, `DomainEventBus o-- INotificationObserver` (Observer tồn tại độc lập với Bus).
+4. **Aggregation (Tập hợp):** `Tenant o-- Lease`, `DomainEventBus o-- INotificationObserver`, `AuditedReportExporterDecorator o-- IReportExporter` (Component được bọc tồn tại độc lập với Decorator).
 5. **Association (Liên kết):** `LeaseItem -> Space`, `ReceiptAllocation -> Invoice`, `MapUnit -> Space`.
-6. **Dependency (Phụ thuộc):** `LeasingService ..> IPricingStrategy / ILeaseState`, `ReportService ..> ReportExporterFactory`.
+6. **Dependency (Phụ thuộc):** `LeasingService ..> IPricingStrategy / ILeaseState`, `ReportService ..> IReportExporterFactory`.
 
 ---
 
@@ -227,13 +247,37 @@ sequenceDiagram
     end
 ```
 
+### D. Sequence Diagram — Xuất Báo cáo Liên phân hệ qua Factory Method + Decorator + Observer (`ReportService.export_report`)
+```mermaid
+sequenceDiagram
+    actor QuảnLý
+    participant BLL as ReportService
+    participant Guard as AuthGuard
+    participant Fac as ReportExporterFactory
+    participant Dec as AuditedReportExporterDecorator
+    participant Exp as Excel/Pdf/CsvExporter
+    participant Bus as DomainEventBus
+
+    QuảnLý->>BLL: export_report(actor, "BC5", "xlsx", ...)
+    BLL->>Guard: require_staff_module(actor, "reports")
+    BLL->>BLL: generate() [Tổng hợp TV1 Spaces/Leases + TV2 Invoices/Receipts]
+    BLL->>Fac: create("xlsx")
+    Fac-->>BLL: AuditedReportExporterDecorator(ExcelReportExporter)
+    BLL->>Dec: export(title, headers, rows, metadata)
+    Dec->>Exp: export(title, headers, rows, metadata)
+    Exp-->>Dec: bytes (.xlsx có Tiêu đề, Ngày xuất, Tổng cộng)
+    Dec->>Bus: notify(DomainEvent("REPORT_EXPORTED", ...))
+    Dec-->>BLL: bytes
+```
+
 ---
 
-## 5. Tổng hợp 4 Mẫu Design Pattern GoF & Điểm mở rộng Live OCP
+## 5. Tổng hợp 5 Mẫu Design Pattern GoF (Đủ 3 Nhóm) & Điểm mở rộng Live OCP
 
 | Nhóm GoF | Mẫu Pattern | Các Role trong Code | Code Smell giải quyết | Điểm mở rộng Live OCP (0 sửa lớp cũ) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Behavioral** | **Strategy** | `IPricingStrategy` (`pricing_strategy.py`), `Standard/EarlyBird/LongTermPricingStrategy`, Context: `LeasingService` | Tránh `if/elif` tính chiết khấu & kiểm tra điều kiện thời hạn rải rác trong Service. | Tạo lớp `HolidayDiscountStrategy(IPricingStrategy)` + gọi `registry.register("holiday", ...)` tại `composition_root.py`. |
+| **Creational** | **Factory Method** | `ReportExporterFactory` (`report_exporter_factory.py`), Product: `IReportExporter` (`Excel`, `Pdf`, `Csv`) | Tránh phụ thuộc trực tiếp `openpyxl`/`reportlab` trong `ReportService`. | Tạo `HtmlReportExporter(IReportExporter)` + `exporter_factory.register("html", ...)` trong `composition_root.py`. |
+| **Structural** | **Decorator** | `AuditedReportExporterDecorator` (`report_exporter_decorator.py`) bọc `IReportExporter` và phát sự kiện tới `INotificationSubject` | Tránh nhét logic ghi nhật ký kiểm toán lặp lại vào từng lớp `Excel`/`Pdf`/`CsvReportExporter` (giữ SRP & OCP). | Bọc thêm `WatermarkPdfDecorator(IReportExporter)` hoặc `CompressionDecorator(IReportExporter)` tại `composition_root.py` mà không sửa `ReportService` hay Exporter gốc. |
+| **Behavioral** | **Strategy** | `IPricingStrategy` (`pricing_strategy.py`), `Standard/EarlyBird/LongTermPricingStrategy`, Context: `LeasingService`; `IUtilityRateStrategy` (`TieredElectricRateStrategy`) | Tránh `if/elif` tính chiết khấu & kiểm tra điều kiện thời hạn rải rác trong Service. | Tạo lớp `Holiday20PricingStrategy(IPricingStrategy)` + gọi `registry.register("holiday20", lambda _=None: Holiday20PricingStrategy())` tại `composition_root.py`. |
 | **Behavioral** | **State** | `ILeaseState` (`lease_state.py`), `DraftState..CancelledState`, Context: `Lease` | Tránh `switch/if` khổng lồ kiểm tra chuyển trạng thái và phân quyền duyệt/ký. | Thêm ConcreteState mới hoặc mở rộng Guard transition mà không sửa nhánh trạng thái khác. |
 | **Behavioral** | **Observer** | `INotificationSubject` (`DomainEventBus`), `INotificationObserver` (`AuditLogObserver`, `SpyNotificationObserver`) | Tách rời logic nghiệp vụ TV1/TV2 khỏi ghi nhật ký & thông báo (0 Circular Dependency). | Gắn thêm `EmailAlertObserver(INotificationObserver)` qua `event_bus.attach(...)`. |
-| **Creational** | **Factory Method** | `ReportExporterFactory` (`report_exporter_factory.py`), Product: `IReportExporter` (`Excel`, `Pdf`, `Csv`) | Tránh phụ thuộc trực tiếp `openpyxl`/`reportlab` trong `ReportService`. | Tạo `HtmlReportExporter(IReportExporter)` + `exporter_factory.register("html", ...)` trong `composition_root.py`. |

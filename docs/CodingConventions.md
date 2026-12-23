@@ -17,7 +17,7 @@ Tài liệu quy chuẩn đồng bộ cho hệ thống **BaDu Mall Management Sys
   (Services, AuthGuard, DTO)    (Sqlite*Repository, UnitOfWork, Exporters, Config)
            │                          │
            └──────────▶  src/badu_mall/domain/  ◀──────────┘
-                         (Entities, Value Objects, Enums, Exceptions, Interfaces ABC, 4 GoF Patterns)
+                         (Entities, Value Objects, Enums, Exceptions, Interfaces ABC, 5 GoF Patterns / 3 nhóm)
 ```
 
 ### Quy tắc bắt buộc (Kiểm chứng tự động qua AST `tests/test_architecture_audit.py`)
