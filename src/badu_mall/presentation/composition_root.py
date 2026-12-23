@@ -9,8 +9,10 @@ from ..application.leasing_service import LeasingService
 from ..application.operations_service import OperationsService
 from ..application.report_service import ReportService
 from ..application.security import PasswordHasher
+from ..domain.entities_leasing import Lease
 from ..domain.patterns.notification_observer import AuditLogObserver, DomainEventBus
 from ..domain.patterns.pricing_strategy import PricingStrategyRegistry, TieredElectricRateStrategy
+from ..domain.patterns.report_exporter_decorator import AuditedReportExporterDecorator
 from ..domain.patterns.report_exporter_factory import ReportExporterFactory
 from ..infrastructure.config import AppSettings
 from ..infrastructure.db_connection import DatabaseManager, SqliteUnitOfWork
@@ -53,6 +55,7 @@ def build_application(
     pbkdf2_iterations_override: int | None = None,
 ) -> ApplicationContainer:
     settings = AppSettings.load(config_path)
+    Lease.configure_business_rules(settings.approval_threshold_vnd, settings.deposit_months)
     db_path = db_override if db_override is not None else settings.db_path
     db = DatabaseManager(db_path, settings.schema_path)
     db.ensure_schema()
@@ -79,14 +82,15 @@ def build_application(
     utility_strategy = TieredElectricRateStrategy()
 
     exporter_factory = ReportExporterFactory()
-    exporter_factory.register("xlsx", ExcelReportExporter)
-    exporter_factory.register("pdf", PdfReportExporter)
-    exporter_factory.register("csv", CsvReportExporter)
+    exporter_factory.register("xlsx", lambda: AuditedReportExporterDecorator(ExcelReportExporter(), event_bus, actor="report_export"))
+    exporter_factory.register("pdf", lambda: AuditedReportExporterDecorator(PdfReportExporter(), event_bus, actor="report_export"))
+    exporter_factory.register("csv", lambda: AuditedReportExporterDecorator(CsvReportExporter(), event_bus, actor="report_export"))
 
     auth_service = AuthService(user_repo, tenant_repo, hasher)
     leasing_service = LeasingService(
         space_repo, tenant_repo, lease_repo, meter_repo, billing_repo, user_repo,
         uow, clock, event_bus, pricing_registry, hasher,
+        default_tenant_password=settings.demo_password_hint,
     )
     billing_service = BillingService(
         billing_repo, meter_repo, lease_repo, tenant_repo,

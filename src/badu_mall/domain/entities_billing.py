@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .date_utils import is_valid_month, require_date, require_text
+from .entities_leasing import CommercialSubmission
 from .enums import InvoiceStatus, MeterReadingKind
 from .exceptions import ConflictException, StateTransitionException, ValidationException
 
@@ -456,8 +457,8 @@ class Receipt:
         self._void_at = void_at_iso
 
 
-class PaymentClaim:
-    """Tenant transfer declaration awaiting accountant reconciliation."""
+class PaymentClaim(CommercialSubmission):
+    """[Cross-Module LSP: TV2 subclass of TV1 CommercialSubmission] Tenant transfer declaration."""
 
     def __init__(
         self,
@@ -476,19 +477,14 @@ class PaymentClaim:
         require_date(transfer_date, "Ngày chuyển khoản")
         if status not in ("Chờ duyệt", "Đã xác nhận", "Từ chối", "Đã rút", "Đã hoàn tác"):
             raise ValidationException("Trạng thái báo thanh toán không hợp lệ.")
-        self._id = claim_id
+        clean_ref = require_text(ref, "Mã tham chiếu", 100)
+        super().__init__(claim_id, f"CK {invoice_id} · {clean_ref}", status, reply)
         self._tenant = tenant_id
         self._invoice = invoice_id
         self._amount = int(amount)
-        self._ref = require_text(ref, "Mã tham chiếu", 100)
+        self._ref = clean_ref
         self._date = transfer_date
-        self._status = status
-        self._reply = reply or ""
         self._receipt_id = receipt_id or None
-
-    @property
-    def id(self) -> str:
-        return self._id
 
     @property
     def tenant(self) -> str:
@@ -511,19 +507,14 @@ class PaymentClaim:
         return self._date
 
     @property
-    def status(self) -> str:
-        return self._status
-
-    @property
-    def reply(self) -> str:
-        return self._reply
-
-    @property
     def receipt_id(self) -> str | None:
         return self._receipt_id
 
+    def can_withdraw(self) -> bool:
+        return self._status == "Chờ duyệt"
+
     def withdraw(self, reason: str) -> None:
-        if self._status != "Chờ duyệt":
+        if not self.can_withdraw():
             raise StateTransitionException("Chỉ rút được thông báo chưa đối chiếu.")
         self._status = "Đã rút"
         self._reply = require_text(reason, "Lý do rút", 500)

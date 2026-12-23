@@ -1,7 +1,7 @@
 """[Shared & Operations - BLL] Maintenance 7-step Workflow, Marketing, Events, Feedback & Inbox."""
 from __future__ import annotations
 
-from ..domain.date_utils import require_email, require_text
+from ..domain.date_utils import next_prefixed_id, require_email, require_text
 from ..domain.entities_operations import (
     EventRegistration,
     InboxNotification,
@@ -57,12 +57,7 @@ class OperationsService:
 
     @staticmethod
     def _next_id(prefix: str, existing_ids: list[str]) -> str:
-        max_n = 0
-        for item in existing_ids:
-            digits = "".join(ch for ch in item if ch.isdigit())
-            if digits:
-                max_n = max(max_n, int(digits))
-        return f"{prefix}{max_n + 1:03d}"
+        return next_prefixed_id(prefix, existing_ids)
 
     def _tenant_owned_spaces(self, tenant_id: str) -> set[str]:
         spaces: set[str] = set()

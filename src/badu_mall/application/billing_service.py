@@ -1,7 +1,7 @@
 """[Module TV2 - BLL] Service Rates, Metering, Invoicing, Receipts & Payment Claims."""
 from __future__ import annotations
 
-from ..domain.date_utils import month_end, next_month, require_date, require_text
+from ..domain.date_utils import month_end, next_month, next_prefixed_id, require_date, require_text
 from ..domain.entities_billing import (
     Invoice,
     InvoiceLine,
@@ -53,12 +53,7 @@ class BillingService:
 
     @staticmethod
     def _next_id(prefix: str, existing_ids: list[str]) -> str:
-        max_n = 0
-        for item in existing_ids:
-            digits = "".join(ch for ch in item if ch.isdigit())
-            if digits:
-                max_n = max(max_n, int(digits))
-        return f"{prefix}{max_n + 1:03d}"
+        return next_prefixed_id(prefix, existing_ids)
 
     def invoice_paid_map(self) -> dict[str, int]:
         paid: dict[str, int] = {}

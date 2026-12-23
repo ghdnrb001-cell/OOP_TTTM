@@ -118,3 +118,13 @@ def days_between_inclusive(d_from: str, d_to: str) -> int:
     a = date.fromisoformat(d_from)
     b = date.fromisoformat(d_to)
     return (b - a).days + 1
+
+
+def next_prefixed_id(prefix: str, existing_ids: list[str]) -> str:
+    """Generate the next sequential prefixed ID (DRY helper shared across BLL services)."""
+    max_n = 0
+    for item in existing_ids:
+        digits = "".join(ch for ch in item if ch.isdigit())
+        if digits:
+            max_n = max(max_n, int(digits))
+    return f"{prefix}{max_n + 1:03d}"

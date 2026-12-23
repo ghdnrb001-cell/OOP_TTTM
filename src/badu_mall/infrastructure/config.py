@@ -20,6 +20,10 @@ class AppSettings:
     port: int
     frontend_dir: Path
     pbkdf2_iterations: int
+    demo_password_hint: str = "demo123"
+    approval_threshold_vnd: int = 500_000_000
+    deposit_months: int = 3
+    late_penalty_daily_rate: float = 0.0005
 
     @classmethod
     def load(cls, config_path: str | Path | None = None) -> AppSettings:
@@ -32,6 +36,7 @@ class AppSettings:
         db = raw["database"]
         srv = raw["server"]
         sec = raw["security"]
+        biz = raw.get("business", {})
         return cls(
             root_dir=root,
             app_name=app["name"],
@@ -45,4 +50,8 @@ class AppSettings:
             port=int(srv["port"]),
             frontend_dir=(root / srv["frontend_dir"]),
             pbkdf2_iterations=int(sec["pbkdf2_iterations"]),
+            demo_password_hint=str(sec.get("demo_password_hint", "demo123")),
+            approval_threshold_vnd=int(biz.get("approval_threshold_vnd", 500_000_000)),
+            deposit_months=int(biz.get("deposit_months", 3)),
+            late_penalty_daily_rate=float(biz.get("late_penalty_daily_rate", 0.0005)),
         )

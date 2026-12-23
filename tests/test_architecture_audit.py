@@ -38,3 +38,34 @@ class TestArchitectureLayering(unittest.TestCase):
             self.assertNotIn("infrastructure", content, f"BLL imported Infrastructure in {py_file}")
             self.assertNotIn("presentation", content, f"BLL imported Presentation in {py_file}")
         self.assertEqual(violations, [], f"Application layer leaked forbidden imports: {violations}")
+
+    def test_zero_dynamic_sql_and_zero_empty_except_in_source(self) -> None:
+        # Arrange / Act: AST audit across all src/ files (Rubric 2.2)
+        sql_interp: list[str] = []
+        empty_excepts: list[str] = []
+        for py_file in SRC_ROOT.rglob("*.py"):
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ExceptHandler):
+                    if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
+                        empty_excepts.append(f"{py_file.name}:{node.lineno}")
+                elif isinstance(node, ast.Call):
+                    if isinstance(node.func, ast.Attribute) and node.func.attr == "execute":
+                        if node.args and isinstance(node.args[0], (ast.JoinedStr, ast.BinOp)):
+                            sql_interp.append(f"{py_file.name}:{node.lineno}")
+        # Assert
+        self.assertEqual(sql_interp, [], f"Dynamic SQL interpolation found: {sql_interp}")
+        self.assertEqual(empty_excepts, [], f"Empty except: pass found: {empty_excepts}")
+
+    def test_zero_hardcoded_local_paths_in_config_source_and_readme(self) -> None:
+        # Arrange / Act: Clean-room check (Rubric 1.4 & 2.3)
+        repo_root = SRC_ROOT.parents[1]
+        targets = list(SRC_ROOT.rglob("*.py")) + list((repo_root / "config").glob("*.json")) + [repo_root / "README.md"]
+        leaks: list[str] = []
+        for path in targets:
+            text = path.read_text(encoding="utf-8")
+            for marker in ("C:\\Users\\", "c:/Users/", "file:///"):
+                if marker in text:
+                    leaks.append(f"{path.name} contains {marker}")
+        # Assert
+        self.assertEqual(leaks, [], f"Hardcoded local paths found: {leaks}")

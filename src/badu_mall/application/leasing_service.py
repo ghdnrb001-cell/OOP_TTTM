@@ -1,7 +1,7 @@
 """[Module TV1 - BLL] Leasing, Spatial Map, Tenant, Request & Handover Service."""
 from __future__ import annotations
 
-from ..domain.date_utils import months_between, next_month, require_date_range, require_text
+from ..domain.date_utils import months_between, next_month, next_prefixed_id, require_date_range, require_text
 from ..domain.entities_billing import MeterReading
 from ..domain.entities_leasing import Lease, LeaseItem, LeaseRequest, RenewalRequest, Space, Tenant
 from ..domain.entities_operations import UserAccount
@@ -41,6 +41,7 @@ class LeasingService:
         event_bus: INotificationSubject,
         pricing_registry: IPricingStrategyRegistry,
         hasher: IPasswordHasher,
+        default_tenant_password: str = "demo123",
     ) -> None:
         self._space_repo = space_repo
         self._tenant_repo = tenant_repo
@@ -53,15 +54,11 @@ class LeasingService:
         self._bus = event_bus
         self._pricing = pricing_registry
         self._hasher = hasher
+        self._default_tenant_password = default_tenant_password
 
     @staticmethod
     def _next_id(prefix: str, existing_ids: list[str]) -> str:
-        max_n = 0
-        for item in existing_ids:
-            digits = "".join(ch for ch in item if ch.isdigit())
-            if digits:
-                max_n = max(max_n, int(digits))
-        return f"{prefix}{max_n + 1:03d}"
+        return next_prefixed_id(prefix, existing_ids)
 
     def space_availability(self, space: Space) -> tuple[str, str]:
         if space.off:
@@ -205,7 +202,7 @@ class LeasingService:
             )
             self._tenant_repo.save_tenant(tenant)
             if not self._user_repo.get_by_tenant(tid):
-                pw_hash, salt = self._hasher.hash_password("demo123")
+                pw_hash, salt = self._hasher.hash_password(self._default_tenant_password)
                 self._user_repo.save_user(
                     UserAccount(
                         user_id=f"U_{tid}",
@@ -432,7 +429,7 @@ class LeasingService:
                 raise ConflictException("Hợp đồng đã phát sinh nghiệp vụ.")
             for req in self._lease_repo.list_requests():
                 if req.lease_id == lease_id:
-                    req._lease_id = None
+                    req.unlink_lease(lease_id)
                     self._lease_repo.save_request(req)
             self._lease_repo.delete_lease(lease_id)
             self._bus.notify(DomainEvent("LEASE_DELETED", actor.role, f"Xóa bản nháp {lease_id} · {clean_reason}", lease_id))
@@ -665,7 +662,7 @@ class LeasingService:
                     phone=req.phone,
                 )
                 self._tenant_repo.save_tenant(tenant)
-                pw_hash, salt = self._hasher.hash_password("demo123")
+                pw_hash, salt = self._hasher.hash_password(self._default_tenant_password)
                 self._user_repo.save_user(
                     UserAccount(f"U_{tid}", f"tenant_{tid.lower()}", pw_hash, salt, UserRole.TENANT, tenant.name, tid)
                 )

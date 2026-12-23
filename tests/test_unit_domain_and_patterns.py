@@ -1,9 +1,9 @@
-"""Unit Tests (AAA, EP/BVA, Exceptions, Invariants, LSP & 4 GoF Patterns) — 0 DB required."""
+"""Unit Tests (AAA, EP/BVA, Exceptions, Invariants, Cross-Module LSP & 5 GoF Patterns / 3 Groups) — 0 DB required."""
 from __future__ import annotations
 
 import unittest
 
-from badu_mall.domain.entities_billing import Invoice, InvoiceLine, Receipt, ReceiptAllocation, ServiceRateConfig
+from badu_mall.domain.entities_billing import Invoice, InvoiceLine, PaymentClaim, Receipt, ReceiptAllocation, ServiceRateConfig
 from badu_mall.domain.entities_leasing import CommercialSubmission, Lease, LeaseItem, LeaseRequest, RenewalRequest, Space, Tenant
 from badu_mall.domain.enums import InvoiceStatus, LeaseStatus, SpaceKind
 from badu_mall.domain.exceptions import (
@@ -25,6 +25,7 @@ from badu_mall.domain.patterns.pricing_strategy import (
     StandardPricingStrategy,
     TieredElectricRateStrategy,
 )
+from badu_mall.domain.patterns.report_exporter_decorator import AuditedReportExporterDecorator
 from badu_mall.domain.patterns.report_exporter_factory import ReportExporterFactory
 from badu_mall.infrastructure.exporters import CsvReportExporter, ExcelReportExporter, PdfReportExporter
 from tests.fakes import FakeClock, FakeOperationsRepository, SpyNotificationObserver
@@ -166,17 +167,19 @@ class TestDomainInvariantsAndPatterns(unittest.TestCase):
             factory.create("docx")
 
     def test_13_lsp_polymorphic_commercial_submissions_withdraw(self) -> None:
-        # Arrange: base type CommercialSubmission holds both subclasses
+        # Arrange: Cross-Module LSP — TV1 base CommercialSubmission holds TV1 subclasses AND TV2 PaymentClaim
         submissions: list[CommercialSubmission] = [
             LeaseRequest("DK1", "A103", "Brand", "Ẩm thực", "An", "an@example.test", "0901234567", "2026-12-01"),
             RenewalRequest("YHD1", "HD1", "K1", "Gia hạn", "2026-12-31", "Xin gia hạn thêm 1 năm"),
+            PaymentClaim("XN1", "K1", "INV001", 1_000_000, "FT2026113001", "2026-11-30"),
         ]
         # Act: polymorphic call without isinstance/downcast
         for sub in submissions:
             self.assertTrue(sub.can_withdraw())
             sub.withdraw("Không còn nhu cầu")
-        # Assert
-        self.assertEqual([s.status for s in submissions], ["Đã rút", "Đã rút"])
+        # Assert: all 3 TV1+TV2 submissions honour base contract
+        self.assertEqual([s.status for s in submissions], ["Đã rút", "Đã rút", "Đã rút"])
+        self.assertTrue(all(not s.can_withdraw() for s in submissions))
 
     def test_14_invoice_sync_payment_status_transitions(self) -> None:
         # Arrange
@@ -213,3 +216,37 @@ class TestDomainInvariantsAndPatterns(unittest.TestCase):
         # Assert
         self.assertEqual(statuses, [expected for _, expected in samples])
         self.assertEqual(exported, b"<h1>BC5</h1>")
+
+    def test_16_decorator_pattern_audits_report_export_without_modifying_exporter(self) -> None:
+        # Arrange: GoF Structural Decorator wraps any IReportExporter and emits audit DomainEvent
+        class StubExporter(IReportExporter):
+            content_type = "text/plain"
+            file_extension = "txt"
+
+            def export(self, title, headers, rows, metadata) -> bytes:
+                return f"{title}:{len(rows)}".encode("utf-8")
+
+        bus = DomainEventBus()
+        spy = SpyNotificationObserver()
+        bus.attach(spy)
+        decorated = AuditedReportExporterDecorator(StubExporter(), bus, actor="accountant")
+        # Act
+        payload = decorated.export("BC4 · Công nợ", ["A", "B"], [[1, 2], [3, 4]], [])
+        # Assert
+        self.assertEqual(payload, b"BC4 \xc2\xb7 C\xc3\xb4ng n\xe1\xbb\xa3:2")
+        self.assertEqual(decorated.content_type, "text/plain")
+        self.assertEqual(decorated.file_extension, "txt")
+        self.assertEqual(len(spy.events), 1)
+        self.assertEqual(spy.events[0].event_type, "REPORT_EXPORTED")
+        self.assertIn("2 dòng", spy.events[0].message)
+
+    def test_17_lease_request_unlink_lease_preserves_encapsulation(self) -> None:
+        # Arrange
+        req = LeaseRequest("DK10", "A103", "Brand", "Ẩm thực", "An", "an@example.test", "0901234567", "2026-12-01")
+        req.decide("Đã duyệt", "Đạt điều kiện")
+        req.link_lease("HD099")
+        # Act & Assert: rejecting mismatched lease_id, then unlinking cleanly
+        with self.assertRaises(StateTransitionException):
+            req.unlink_lease("HD_OTHER")
+        req.unlink_lease("HD099")
+        self.assertIsNone(req.lease_id)

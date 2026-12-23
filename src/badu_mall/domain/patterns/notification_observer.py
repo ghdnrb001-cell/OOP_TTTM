@@ -4,7 +4,7 @@ Roles:
 - Subject: INotificationSubject
 - ConcreteSubject: DomainEventBus
 - Observer: INotificationObserver
-- ConcreteObserver: AuditLogObserver, InboxSyncObserver
+- ConcreteObserver: AuditLogObserver (production), SpyNotificationObserver (tests)
 """
 from __future__ import annotations
 

@@ -132,6 +132,10 @@ class TestSqliteIntegration(unittest.TestCase):
         self.assertGreater(last_row_vals[3], 0)
         # Assert valid PDF binary
         self.assertTrue(pdf.content.startswith(b"%PDF-"))
+        # Assert Structural GoF Decorator emitted audit logs to SQLite at runtime (0 dead code)
+        logs = self.app.ops_repo.list_audit_logs(limit=20)
+        export_logs = [entry for entry in logs if "Xuất báo cáo" in entry.msg]
+        self.assertGreaterEqual(len(export_logs), 2)
 
     def test_08_authentication_verifies_pbkdf2_hash_and_rejects_bad_password(self) -> None:
         # Act & Assert

@@ -377,6 +377,15 @@ class Lease:
     """Lease aggregate root enforcing lifecycle, deposit, and multi-space invariants."""
 
     APPROVAL_THRESHOLD_VND = 500_000_000
+    DEPOSIT_MONTHS = 3
+
+    @classmethod
+    def configure_business_rules(cls, approval_threshold_vnd: int, deposit_months: int) -> None:
+        """Apply external business thresholds loaded from config/appsettings.json."""
+        if approval_threshold_vnd <= 0 or deposit_months <= 0:
+            raise ValidationException("Tham số ngưỡng duyệt và số tháng cọc phải lớn hơn 0.")
+        cls.APPROVAL_THRESHOLD_VND = int(approval_threshold_vnd)
+        cls.DEPOSIT_MONTHS = int(deposit_months)
 
     def __init__(
         self,
@@ -491,7 +500,7 @@ class Lease:
         return sum(it.rent for it in self._items)
 
     def required_deposit(self) -> int:
-        return self.monthly_rent() * 3
+        return self.monthly_rent() * self.DEPOSIT_MONTHS
 
     def prorated_rent_for_month(self, item: LeaseItem, month: str, from_bound: str | None = None, to_bound: str | None = None) -> tuple[int, int, str, str]:
         a = from_bound or self._received or self._start
@@ -708,6 +717,11 @@ class LeaseRequest(CommercialSubmission):
         if self._status != RequestStatus.APPROVED.value or self._lease_id is not None:
             raise StateTransitionException("Hồ sơ chưa duyệt hoặc đã lập hợp đồng.")
         self._lease_id = lease_id
+
+    def unlink_lease(self, lease_id: str) -> None:
+        if self._lease_id != lease_id:
+            raise StateTransitionException("Hồ sơ không liên kết với hợp đồng cần gỡ.")
+        self._lease_id = None
 
 
 class RenewalRequest(CommercialSubmission):
