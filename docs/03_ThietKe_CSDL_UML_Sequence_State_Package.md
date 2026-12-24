@@ -135,17 +135,73 @@ classDiagram
 
     class LeasingService {
         -_lease_repo: ILeaseRepository
-        -_billing_repo: IBillingRepository
+        -_billing_repo: ISettlementRepository
         -_pricing: IPricingStrategyRegistry
         +save_draft_lease(...)
         +settle_and_close_lease(...)
     }
     class BillingService {
-        -_billing_repo: IBillingRepository
-        -_utility_strategy: IUtilityRateStrategy
         +issue_invoice(...)
         +create_receipt(...)
     }
+    class DebtCalculator
+    class ServiceRateService
+    class MeterService
+    class InvoiceService
+    class ReceiptService
+    class PaymentClaimService
+    class ReportService
+    class IServiceRateRepository {
+        <<interface>>
+    }
+    class IPaymentMethodRepository {
+        <<interface>>
+    }
+    class IInvoiceRepository {
+        <<interface>>
+    }
+    class IReceiptRepository {
+        <<interface>>
+    }
+    class IPaymentClaimRepository {
+        <<interface>>
+    }
+    class IInvoiceReceiptRepository {
+        <<interface>>
+    }
+    class ISettlementRepository {
+        <<interface>>
+    }
+    class IBillingRepository {
+        <<interface>>
+    }
+    class SqliteBillingRepository
+    class TieredElectricRateStrategy
+    class FlatElectricRateStrategy
+    BillingService *-- DebtCalculator
+    BillingService *-- ServiceRateService
+    BillingService *-- MeterService
+    BillingService *-- InvoiceService
+    BillingService *-- ReceiptService
+    BillingService *-- PaymentClaimService
+    ServiceRateService ..> IServiceRateRepository
+    ServiceRateService ..> IPaymentMethodRepository
+    InvoiceService ..> IInvoiceRepository
+    ReceiptService ..> IReceiptRepository
+    PaymentClaimService ..> IPaymentClaimRepository
+    DebtCalculator ..> IReceiptRepository
+    ReportService ..> IInvoiceReceiptRepository
+    IInvoiceRepository <|-- IInvoiceReceiptRepository
+    IReceiptRepository <|-- IInvoiceReceiptRepository
+    IInvoiceReceiptRepository <|-- ISettlementRepository
+    IPaymentClaimRepository <|-- ISettlementRepository
+    IServiceRateRepository <|-- IBillingRepository
+    IPaymentMethodRepository <|-- IBillingRepository
+    ISettlementRepository <|-- IBillingRepository
+    IBillingRepository <|.. SqliteBillingRepository
+    IUtilityRateStrategy <|.. TieredElectricRateStrategy
+    IUtilityRateStrategy <|.. FlatElectricRateStrategy
+    InvoiceService ..> IUtilityRateStrategy
     class IReportExporter {
         <<interface>>
         +content_type() str
@@ -161,8 +217,23 @@ classDiagram
     AuditedReportExporterDecorator o-- IReportExporter : Decorator wraps Component
     LeasingService ..> IPricingStrategy : Dependency
     LeasingService ..> ILeaseState : Dependency
-    BillingService ..> IUtilityRateStrategy : Dependency
 ```
+
+Sơ đồ lớp tổng quan gồm **40 kiểu lớp/interface**, kể cả 2 interface được biểu diễn bằng quan hệ. Đối chiếu AST Python cho thấy 40/40 tên đều có đúng một khai báo lớp trong mã nguồn. Đây là sơ đồ lớp nghiệp vụ trọng tâm, không phải toàn bộ 125 khai báo lớp Python.
+
+| File trong `src/badu_mall/` | Lớp/interface trong UML |
+|---|---|
+| `application/billing_components.py` | `DebtCalculator`, `ServiceRateService`, `MeterService`, `InvoiceService`, `ReceiptService`, `PaymentClaimService` |
+| `application/billing_service.py` | `BillingService` |
+| `application/leasing_service.py` | `LeasingService` |
+| `application/report_service.py` | `ReportService` |
+| `domain/entities_billing.py` | `PaymentClaim`, `Invoice`, `InvoiceLine`, `Receipt`, `ReceiptAllocation` |
+| `domain/entities_leasing.py` | `CommercialSubmission`, `LeaseRequest`, `RenewalRequest`, `Lease`, `LeaseItem`, `Tenant`, `Space` |
+| `domain/interfaces.py` | `IPricingStrategy`, `IServiceRateRepository`, `IPaymentMethodRepository`, `IInvoiceRepository`, `IReceiptRepository`, `IPaymentClaimRepository`, `IInvoiceReceiptRepository`, `ISettlementRepository`, `IBillingRepository`, `IReportExporter`, `IUtilityRateStrategy` |
+| `domain/patterns/lease_state.py` | `ILeaseState` |
+| `domain/patterns/pricing_strategy.py` | `StandardPricingStrategy`, `EarlyBirdPricingStrategy`, `LongTermPricingStrategy`, `TieredElectricRateStrategy`, `FlatElectricRateStrategy` |
+| `domain/patterns/report_exporter_decorator.py` | `AuditedReportExporterDecorator` |
+| `infrastructure/repositories_billing.py` | `SqliteBillingRepository` |
 
 ### Kiểm toán 6 quan hệ UML ↔ Code
 1. **Generalization (Kế thừa — gồm Cross-Module LSP):** `CommercialSubmission <|-- LeaseRequest / RenewalRequest` (`entities_leasing.py` — TV1) và `CommercialSubmission <|-- PaymentClaim` (`entities_billing.py` — TV2); `BaduException <|-- DomainException <|-- ValidationException / StateTransitionException / ConflictException` (`exceptions.py`).

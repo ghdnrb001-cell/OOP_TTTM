@@ -308,7 +308,7 @@ class IMeterRepository(ABC):
         pass
 
 
-class IBillingRepository(ABC):
+class IServiceRateRepository(ABC):
     @abstractmethod
     def get_rates(self) -> ServiceRateConfig:
         pass
@@ -317,6 +317,8 @@ class IBillingRepository(ABC):
     def save_rates(self, rates: ServiceRateConfig) -> None:
         pass
 
+
+class IPaymentMethodRepository(ABC):
     @abstractmethod
     def list_methods(self) -> list[PaymentMethod]:
         pass
@@ -329,6 +331,8 @@ class IBillingRepository(ABC):
     def delete_method(self, name: str) -> None:
         pass
 
+
+class IInvoiceRepository(ABC):
     @abstractmethod
     def list_invoices(self) -> list[Invoice]:
         pass
@@ -341,6 +345,8 @@ class IBillingRepository(ABC):
     def save_invoice(self, invoice: Invoice) -> None:
         pass
 
+
+class IReceiptRepository(ABC):
     @abstractmethod
     def list_receipts(self) -> list[Receipt]:
         pass
@@ -353,6 +359,8 @@ class IBillingRepository(ABC):
     def save_receipt(self, receipt: Receipt) -> None:
         pass
 
+
+class IPaymentClaimRepository(ABC):
     @abstractmethod
     def list_claims(self) -> list[PaymentClaim]:
         pass
@@ -364,6 +372,18 @@ class IBillingRepository(ABC):
     @abstractmethod
     def save_claim(self, claim: PaymentClaim) -> None:
         pass
+
+
+class IInvoiceReceiptRepository(IInvoiceRepository, IReceiptRepository):
+    """Contract for settlement and debt reporting."""
+
+
+class ISettlementRepository(IInvoiceReceiptRepository, IPaymentClaimRepository):
+    """Contract for cross-module settlement, excluding rate and method management."""
+
+
+class IBillingRepository(IServiceRateRepository, IPaymentMethodRepository, ISettlementRepository):
+    """Compatibility aggregate implemented by existing repository adapters."""
 
 
 class IUserRepository(ABC):

@@ -1,10 +1,29 @@
 """[Module TV2] Metering, Service Rates, Invoices, Receipts & Claims Entities."""
 from __future__ import annotations
 
+import math
+
 from .date_utils import is_valid_month, require_date, require_text
 from .entities_leasing import CommercialSubmission
 from .enums import InvoiceStatus, MeterReadingKind
 from .exceptions import ConflictException, StateTransitionException, ValidationException
+
+
+def _finite_number(value: int | float, label: str) -> None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValidationException(f"{label} phải là số hữu hạn.")
+    try:
+        valid = math.isfinite(value)
+    except OverflowError:
+        valid = False
+    if not valid:
+        raise ValidationException(f"{label} phải là số hữu hạn.")
+
+
+def _whole_money(value: int, label: str) -> None:
+    _finite_number(value, label)
+    if int(value) != value:
+        raise ValidationException(f"{label} phải là số nguyên đồng.")
 
 
 class ServiceRateConfig:
@@ -19,6 +38,10 @@ class ServiceRateConfig:
         common: int,
         tax: float,
     ) -> None:
+        for value in (e1, e2, water, common):
+            _whole_money(value, "Đơn giá")
+        _finite_number(threshold, "Ngưỡng điện")
+        _finite_number(tax, "VAT")
         if any(x < 0 for x in (e1, e2, threshold, water, common)) or not (0 <= tax <= 1):
             raise ValidationException("Bảng giá dịch vụ hoặc thuế VAT không hợp lệ.")
         self._e1 = int(e1)
@@ -94,6 +117,8 @@ class MeterReading:
         require_date(reading_date, "Ngày chốt chỉ số")
         if reading_date[:7] != month:
             raise ValidationException("Ngày chốt chỉ số phải thuộc kỳ.")
+        for value in (e0, e1, w0, w1):
+            _finite_number(value, "Chỉ số")
         if e0 < 0 or w0 < 0 or e1 < e0 or w1 < w0:
             raise ValidationException("Chỉ số mới phải lớn hơn hoặc bằng chỉ số cũ và không âm.")
         self._id = reading_id
@@ -173,7 +198,9 @@ class MeterReading:
         require_date(new_date, "Ngày chốt")
         if new_date[:7] != self._month:
             raise ValidationException("Ngày chốt phải thuộc đúng kỳ.")
-        if new_e1 < prev_e1 or new_w1 < prev_w1:
+        for value in (new_e1, new_w1, prev_e1, prev_w1):
+            _finite_number(value, "Chỉ số")
+        if prev_e1 < 0 or prev_w1 < 0 or new_e1 < prev_e1 or new_w1 < prev_w1:
             raise ValidationException("Chỉ số mới không được nhỏ hơn chỉ số kỳ trước.")
         clean_reason = require_text(reason, "Lý do sửa", 500)
         before = {"date": self._date, "e0": self._e0, "e1": self._e1, "w0": self._w0, "w1": self._w1}
@@ -190,6 +217,9 @@ class InvoiceLine:
     """Immutable invoice line item storing historical quantity and unit price snapshot."""
 
     def __init__(self, description: str, quantity: float, unit_price: int) -> None:
+        _finite_number(quantity, "Số lượng")
+        _whole_money(unit_price, "Đơn giá")
+        _finite_number(quantity * unit_price, "Thành tiền")
         if quantity < 0 or unit_price < 0:
             raise ValidationException("Số lượng và đơn giá dòng hóa đơn không được âm.")
         self._description = require_text(description, "Khoản phí", 150)
@@ -241,6 +271,8 @@ class Invoice:
             raise ValidationException("Hạn thanh toán không được trước ngày phát hành.")
         if not lines:
             raise ValidationException("Hóa đơn phải có ít nhất 1 dòng chi tiết.")
+        _whole_money(discount, "Giảm giá")
+        _finite_number(tax, "VAT")
         if discount < 0 or not (0 <= tax <= 1):
             raise ValidationException("Giảm giá hoặc VAT không hợp lệ.")
         self._id = invoice_id
@@ -351,15 +383,16 @@ class Invoice:
             raise StateTransitionException("Hóa đơn đã khóa sau quyết toán.")
         if total_paid > 0:
             raise ConflictException("Không thể hủy hóa đơn đã phát sinh thanh toán.")
+        clean_reason = require_text(reason, "Lý do hủy hóa đơn", 500)
         self._status = InvoiceStatus.CANCELLED
-        self._cancel_reason = require_text(reason, "Lý do hủy hóa đơn", 500)
+        self._cancel_reason = clean_reason
 
 
 class ReceiptAllocation:
     """[Association Class n-n] Receipt <-> Invoice allocation amount."""
 
     def __init__(self, invoice_id: str, amount: int) -> None:
-        if not isinstance(amount, int) or amount <= 0:
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
             raise ValidationException("Số tiền phân bổ phải là số nguyên dương.")
         self._invoice_id = invoice_id
         self._amount = int(amount)
@@ -452,8 +485,9 @@ class Receipt:
     def reverse(self, reason: str, void_at_iso: str) -> None:
         if self._voided:
             raise StateTransitionException("Phiếu thu đã được hoàn tác trước đó.")
+        clean_reason = require_text(reason, "Lý do hoàn tác", 500)
         self._voided = True
-        self._void_reason = require_text(reason, "Lý do hoàn tác", 500)
+        self._void_reason = clean_reason
         self._void_at = void_at_iso
 
 
@@ -472,7 +506,7 @@ class PaymentClaim(CommercialSubmission):
         reply: str = "",
         receipt_id: str | None = None,
     ) -> None:
-        if not isinstance(amount, int) or amount <= 0:
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
             raise ValidationException("Số tiền chuyển khoản phải lớn hơn 0.")
         require_date(transfer_date, "Ngày chuyển khoản")
         if status not in ("Chờ duyệt", "Đã xác nhận", "Từ chối", "Đã rút", "Đã hoàn tác"):
@@ -516,8 +550,9 @@ class PaymentClaim(CommercialSubmission):
     def withdraw(self, reason: str) -> None:
         if not self.can_withdraw():
             raise StateTransitionException("Chỉ rút được thông báo chưa đối chiếu.")
+        clean_reason = require_text(reason, "Lý do rút", 500)
         self._status = "Đã rút"
-        self._reply = require_text(reason, "Lý do rút", 500)
+        self._reply = clean_reason
 
     def confirm(self, receipt_id: str, reply: str) -> None:
         if self._status != "Chờ duyệt":
@@ -529,8 +564,9 @@ class PaymentClaim(CommercialSubmission):
     def reject(self, reply: str) -> None:
         if self._status != "Chờ duyệt":
             raise StateTransitionException("Thông báo đã được xử lý.")
+        clean_reason = require_text(reply, "Lý do từ chối", 500)
         self._status = "Từ chối"
-        self._reply = require_text(reply, "Lý do từ chối", 500)
+        self._reply = clean_reason
 
     def mark_reversed(self, reason: str) -> None:
         self._status = "Đã hoàn tác"

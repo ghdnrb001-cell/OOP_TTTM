@@ -9,7 +9,7 @@ from ..domain.enums import InvoiceStatus, LeaseStatus, MeterReadingKind, Request
 from ..domain.exceptions import ConflictException, NotFoundException, StateTransitionException, ValidationException
 from ..domain.interfaces import (
     DomainEvent,
-    IBillingRepository,
+    ISettlementRepository,
     IClock,
     ILeaseRepository,
     IMeterRepository,
@@ -34,7 +34,7 @@ class LeasingService:
         tenant_repo: ITenantRepository,
         lease_repo: ILeaseRepository,
         meter_repo: IMeterRepository,
-        billing_repo: IBillingRepository,
+        billing_repo: ISettlementRepository,
         user_repo: IUserRepository,
         uow: IUnitOfWork,
         clock: IClock,

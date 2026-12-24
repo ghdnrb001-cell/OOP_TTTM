@@ -568,7 +568,7 @@
     window.guard('services');
     window.modal(
       'Bảng giá dịch vụ',
-      `<div class="grid2">${Object.entries({ e1: 'Điện bậc 1', e2: 'Điện bậc 2', threshold: 'Ngưỡng bậc (kWh)', water: 'Nước / m³', common: 'Phí chung / m²' }).map(([k, label]) => window.field(label, window.input('r' + k, window.db.rates[k], 'number', 'min="0"'))).join('')}</div>`,
+      `<div class="grid2">${Object.entries({ e1: window.db.rates.strategy === 'flat' ? 'Điện cố định' : 'Điện bậc 1', e2: window.db.rates.strategy === 'flat' ? 'Điện bậc 2 (chưa áp dụng)' : 'Điện bậc 2', threshold: window.db.rates.strategy === 'flat' ? 'Ngưỡng bậc (chưa áp dụng)' : 'Ngưỡng bậc (kWh)', water: 'Nước / m³', common: 'Phí chung / m²' }).map(([k, label]) => window.field(label, window.input('r' + k, window.db.rates[k], 'number', 'min="0"'))).join('')}</div>`,
       'Lưu bảng giá',
       async () => {
         const state = await apiRequest('PUT', '/api/rates', {
