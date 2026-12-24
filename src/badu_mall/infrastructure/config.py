@@ -24,6 +24,7 @@ class AppSettings:
     approval_threshold_vnd: int = 500_000_000
     deposit_months: int = 3
     late_penalty_daily_rate: float = 0.0005
+    utility_rate_strategy: str = "tiered"
 
     @classmethod
     def load(cls, config_path: str | Path | None = None) -> AppSettings:
@@ -54,4 +55,5 @@ class AppSettings:
             approval_threshold_vnd=int(biz.get("approval_threshold_vnd", 500_000_000)),
             deposit_months=int(biz.get("deposit_months", 3)),
             late_penalty_daily_rate=float(biz.get("late_penalty_daily_rate", 0.0005)),
+            utility_rate_strategy=str(biz.get("utility_rate_strategy", "tiered")),
         )
