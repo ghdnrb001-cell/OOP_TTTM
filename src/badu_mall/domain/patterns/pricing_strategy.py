@@ -142,3 +142,34 @@ class TieredElectricRateStrategy(IUtilityRateStrategy):
             ("Phí chung (theo tháng)", area_m2, rates.common),
         ]
         return [line for line in raw if line[1] > 0]
+
+
+class FlatElectricRateStrategy(IUtilityRateStrategy):
+    """Apply rate e1 to all kWh; water and common fees retain their rates."""
+
+    def build_utility_lines(self, kwh: float, water_m3: float, area_m2: float,
+                            rates: ServiceRateConfig) -> list[tuple[str, float, int]]:
+        lines = [
+            ("Điện cố định", kwh, rates.e1),
+            ("Nước", water_m3, rates.water),
+            ("Phí chung (theo tháng)", area_m2, rates.common),
+        ]
+        return [line for line in lines if line[1] > 0]
+
+
+class UtilityRateStrategyRegistry:
+    """Named strategy factories. Register alternatives without editing the billing service."""
+
+    def __init__(self) -> None:
+        self._factories: dict[str, Callable[[], IUtilityRateStrategy]] = {}
+        self.register("tiered", TieredElectricRateStrategy)
+        self.register("flat", FlatElectricRateStrategy)
+
+    def register(self, code: str, factory: Callable[[], IUtilityRateStrategy]) -> None:
+        self._factories[code] = factory
+
+    def resolve(self, code: str) -> IUtilityRateStrategy:
+        factory = self._factories.get(code)
+        if factory is None:
+            raise ValidationException(f"Chiến lược giá dịch vụ '{code}' không hợp lệ.")
+        return factory()
