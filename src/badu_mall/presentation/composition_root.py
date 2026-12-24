@@ -11,7 +11,7 @@ from ..application.report_service import ReportService
 from ..application.security import PasswordHasher
 from ..domain.entities_leasing import Lease
 from ..domain.patterns.notification_observer import AuditLogObserver, DomainEventBus
-from ..domain.patterns.pricing_strategy import PricingStrategyRegistry, TieredElectricRateStrategy
+from ..domain.patterns.pricing_strategy import PricingStrategyRegistry, UtilityRateStrategyRegistry
 from ..domain.patterns.report_exporter_decorator import AuditedReportExporterDecorator
 from ..domain.patterns.report_exporter_factory import ReportExporterFactory
 from ..infrastructure.config import AppSettings
@@ -79,7 +79,7 @@ def build_application(
     event_bus.attach(AuditLogObserver(ops_repo, clock))
 
     pricing_registry = PricingStrategyRegistry()
-    utility_strategy = TieredElectricRateStrategy()
+    utility_strategy = UtilityRateStrategyRegistry().resolve(settings.utility_rate_strategy)
 
     exporter_factory = ReportExporterFactory()
     exporter_factory.register("xlsx", lambda: AuditedReportExporterDecorator(ExcelReportExporter(), event_bus, actor="report_export"))

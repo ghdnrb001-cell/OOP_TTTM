@@ -112,6 +112,7 @@ def serialize_bootstrap_state(c: ApplicationContainer) -> dict:
             "water": rates.water,
             "common": rates.common,
             "tax": rates.tax,
+            "strategy": c.settings.utility_rate_strategy,
         },
         "methods": [{"name": m.name, "active": m.active} for m in c.billing_repo.list_methods()],
         "readings": [
