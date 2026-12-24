@@ -1,12 +1,14 @@
-"""[Cross-Module TV1+TV2 - BLL] Analytics Reports (BC1..BC5) & Export Service."""
+"""[Cross-Module TV1+TV2 - BLL] Analytics Reports (BC1..BC6) & Export Service."""
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import date, timedelta
 
 from ..domain.date_utils import months_between, require_date, require_date_range
+from ..domain.debt_aging import AGING_LABELS, aging_bucket
 from ..domain.enums import InvoiceStatus, LeaseStatus, MeterReadingKind
 from ..domain.exceptions import ValidationException
-from ..domain.interfaces import IBillingRepository, IClock, ILeaseRepository, IMeterRepository, IReportExporterFactory, ISpaceRepository, ITenantRepository
+from ..domain.interfaces import IInvoiceReceiptRepository, IClock, ILeaseRepository, IMeterRepository, IReportExporterFactory, ISpaceRepository, ITenantRepository
 from .dto import ExportedFileDTO, ReportResultDTO
 from .security import ActorContext, AuthGuard
 
@@ -16,11 +18,12 @@ REPORT_NAMES = {
     "BC3": "Tiêu thụ điện nước",
     "BC4": "Công nợ",
     "BC5": "Phí & thực thu",
+    "BC6": "Tuổi nợ",
 }
 
 
 class ReportService:
-    """Computes cross-module reports BC1..BC5 directly from domain repositories."""
+    """Computes cross-module reports BC1..BC6 directly from domain repositories."""
 
     def __init__(
         self,
@@ -28,7 +31,7 @@ class ReportService:
         tenant_repo: ITenantRepository,
         lease_repo: ILeaseRepository,
         meter_repo: IMeterRepository,
-        billing_repo: IBillingRepository,
+        billing_repo: IInvoiceReceiptRepository,
         clock: IClock,
         exporter_factory: IReportExporterFactory,
     ) -> None:
@@ -51,10 +54,12 @@ class ReportService:
         tenant_id: str = "",
     ) -> ReportResultDTO:
         AuthGuard.require_staff_module(actor, "reports")
+        if code == "BC6":
+            AuthGuard.require_roles(actor, "admin", "manager", "bill")
         if code not in REPORT_NAMES:
             raise ValidationException("Mã báo cáo không hợp lệ.")
         require_date(at_date, "Ngày đối chiếu")
-        if code not in ("BC1", "BC2"):
+        if code not in ("BC1", "BC2", "BC6"):
             require_date_range(from_date, to_date)
             if from_date > at_date:
                 raise ValidationException("Từ ngày không được sau ngày đối chiếu.")
@@ -74,14 +79,11 @@ class ReportService:
         def in_range(d: str) -> bool:
             return bool(d) and from_date <= d <= to_date and d <= at_date
 
-        def paid_at(invoice_id: str) -> int:
-            return sum(
-                al.amount
-                for r in receipts
-                if r.date <= at_date
-                for al in r.allocations
-                if al.invoice_id == invoice_id
-            )
+        paid_by_invoice: dict[str, int] = defaultdict(int)
+        for receipt in receipts:
+            if receipt.date <= at_date:
+                for allocation in receipt.allocations:
+                    paid_by_invoice[allocation.invoice_id] += allocation.amount
 
         if code == "BC1":
             headers = ["Tầng", "Gian khả dụng", "Gian đã nhận", "Diện tích khả dụng (m²)", "Diện tích đã nhận (m²)", "Tỷ lệ diện tích (%)"]
@@ -138,31 +140,44 @@ class ReportService:
             rows = []
             for inv in invoices:
                 if inv.issued <= at_date and inv_matches(inv) and in_range(inv.issued):
-                    paid = paid_at(inv.id)
+                    paid = paid_by_invoice[inv.id]
                     total_amt = inv.total_amount()
                     remaining = max(0, total_amt - paid)
                     status_lbl = "Đã thu đủ" if remaining == 0 else ("Quá hạn" if inv.due < at_date else "Trong hạn")
                     rows.append([tenants.get(inv.tenant, inv.tenant), inv.id, inv.space, inv.due, total_amt, paid, remaining, status_lbl])
             note = "Công nợ = hóa đơn hợp lệ đã phát hành − phân bổ phiếu thu hợp lệ có ngày thu ≤ ngày đối chiếu."
+        elif code == "BC6":
+            headers = ["Khách thuê", *AGING_LABELS, "Tổng nợ (đ)"]
+            buckets: dict[str, list[int]] = defaultdict(lambda: [0] * 5)
+            for inv in invoices:
+                if inv.issued > at_date or not inv_matches(inv):
+                    continue
+                debt = max(0, inv.total_amount() - paid_by_invoice[inv.id])
+                if not debt:
+                    continue
+                bucket = aging_bucket(inv.due, at_date)
+                buckets[inv.tenant][bucket] += debt
+            rows = [[tenants.get(tid, tid), *amounts, sum(amounts)]
+                    for tid, amounts in sorted(buckets.items(), key=lambda pair: (tenants.get(pair[0], pair[0]), pair[0]))]
+            note = "Tuổi nợ tính từ hạn thanh toán đến ngày đối chiếu; chỉ gồm hóa đơn và phiếu thu hiện còn hiệu lực."
         else:
             headers = ["Tháng phát hành / thu", "Phí trước VAT (đ)", "VAT (đ)", "Tổng phí phát hành (đ)", "Thực thu theo ngày thu (đ)"]
             end_bound = min(to_date, at_date)
             months = months_between(from_date, end_bound) if from_date <= end_bound else []
-            inv_by_id = {i.id: i for i in invoices}
-            rows = []
-            for m in months:
-                m_invs = [i for i in invoices if i.issued <= at_date and inv_matches(i) and in_range(i.issued) and i.issued[:7] == m]
-                cash = sum(
-                    al.amount
-                    for r in receipts
-                    if in_range(r.date) and r.date[:7] == m
-                    for al in r.allocations
-                    if al.invoice_id in inv_by_id and inv_matches(inv_by_id[al.invoice_id])
-                )
-                sub = sum(i.subtotal() for i in m_invs)
-                vat = sum(i.vat_amount() for i in m_invs)
-                tot = sum(i.total_amount() for i in m_invs)
-                rows.append([m, sub, vat, tot, cash])
+            matched_invoices = {i.id: i for i in invoices if inv_matches(i)}
+            totals: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
+            for inv in matched_invoices.values():
+                if in_range(inv.issued):
+                    bucket = totals[inv.issued[:7]]
+                    bucket[0] += inv.subtotal()
+                    bucket[1] += inv.vat_amount()
+                    bucket[2] += inv.total_amount()
+            for receipt in receipts:
+                if in_range(receipt.date):
+                    totals[receipt.date[:7]][3] += sum(
+                        al.amount for al in receipt.allocations if al.invoice_id in matched_invoices
+                    )
+            rows = [[month, *totals[month]] for month in months]
             note = "Phí nhóm theo tháng phát hành; thực thu theo tháng nhận tiền thực tế."
 
         return ReportResultDTO(
